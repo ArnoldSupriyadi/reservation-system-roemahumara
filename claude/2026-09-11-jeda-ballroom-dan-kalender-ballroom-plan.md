@@ -591,7 +591,7 @@ use App\Models\Reservation;
  * Tepat satu dari earliestStart dan latestEnd terisi. Penghalang yang berakhir
  * SEBELUM booking baru menentukan jam mulai paling awal; penghalang yang mulai
  * SESUDAHNYA menentukan jam selesai paling lambat. Penghalang yang tumpang
- * tindih diperlakukan sebagai yang pertama.
+ * tindih diperlakukan sebagai yang kedua (latestEnd), sesuai kode pemeriksanya.
  */
 final readonly class CleaningBufferViolation
 {

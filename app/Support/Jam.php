@@ -70,6 +70,21 @@ final class Jam implements JsonSerializable, Stringable
         return $this->jam * 60 + $this->menit;
     }
 
+    /**
+     * Kebalikan menitSejakTengahMalam().
+     *
+     * Menit di luar 0–1439 dijepit ke ujungnya, bukan melimpah ke hari lain:
+     * pemanggilnya perhitungan jeda, dan jeda yang melewati tengah malam harus
+     * terbaca sebagai "sudah mentok", bukan sebagai jam esok hari yang
+     * kelihatan masuk akal.
+     */
+    public static function dariMenit(int $menit): self
+    {
+        $menit = max(0, min(1439, $menit));
+
+        return new self(intdiv($menit, 60), $menit % 60);
+    }
+
     public function format(string $format = 'H:i'): string
     {
         return match ($format) {
