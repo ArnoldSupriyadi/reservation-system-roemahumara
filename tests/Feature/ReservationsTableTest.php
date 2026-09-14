@@ -41,8 +41,8 @@ class ReservationsTableTest extends TestCase
         // benar-benar berada di area berbeda; sejak area wajib, membiarkan yang
         // lain memakai bawaan factory membuat semuanya jatuh ke area yang sama
         // dan filternya lolos tanpa membuktikan apa pun.
-        $lain = Area::create(['name' => 'REGULAR']);
-        $area = Area::create(['name' => 'VIP 1']);
+        $lain = Area::create(['name' => 'REGULAR', 'category' => 'restaurant']);
+        $area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
 
         $month = Carbon::now()->startOfMonth();
 

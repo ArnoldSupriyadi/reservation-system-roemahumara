@@ -37,7 +37,7 @@ class ReservationDetailTest extends TestCase
         $this->admin = User::factory()->admin()->create(['name' => 'IRA']);
         $this->actingAs($this->admin);
 
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
     }
 
     /**

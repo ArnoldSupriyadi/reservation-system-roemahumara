@@ -36,7 +36,7 @@ class AreaNameMigrationTest extends TestCase
             'OUTDOOR', 'BALLROOM 1', 'BALLROOM 2', 'BALLROOM 3', 'BALLROOM 4',
             'ALL BALLROOM',
         ] as $nama) {
-            Area::create(['name' => $nama]);
+            Area::create(['name' => $nama, 'category' => str_contains($nama, 'BALLROOM') ? 'ballroom' : 'restaurant']);
         }
     }
 
@@ -128,7 +128,7 @@ class AreaNameMigrationTest extends TestCase
     public function test_it_does_nothing_when_the_names_are_already_correct(): void
     {
         foreach (['VIP 1', 'FOYE', 'INDOOR', 'SOFA', 'GRAND BALLROOM'] as $nama) {
-            Area::create(['name' => $nama]);
+            Area::create(['name' => $nama, 'category' => str_contains($nama, 'BALLROOM') ? 'ballroom' : 'restaurant']);
         }
 
         $this->migrasi()->up();

@@ -38,7 +38,7 @@ class ReservationValidationTest extends TestCase
         $this->staff->assignRole('staff');
         $this->actingAs($this->staff);
 
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
     }
 
     private function formData(array $overrides = []): array

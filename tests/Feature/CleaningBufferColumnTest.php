@@ -86,7 +86,7 @@ class CleaningBufferColumnTest extends TestCase
 
     public function test_the_value_is_an_integer_not_a_string(): void
     {
-        $area = Area::create(['name' => 'UJI', 'cleaning_buffer_minutes' => 90]);
+        $area = Area::create(['name' => 'UJI', 'category' => 'restaurant', 'cleaning_buffer_minutes' => 90]);
 
         $this->assertSame(90, $area->fresh()->cleaning_buffer_minutes);
     }
@@ -133,8 +133,8 @@ class CleaningBufferColumnTest extends TestCase
      */
     public function test_the_data_migration_refuses_when_a_ballroom_name_is_missing(): void
     {
-        Area::create(['name' => 'VIP 1']);
-        Area::create(['name' => 'BALLROOM 1']);
+        Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
+        Area::create(['name' => 'BALLROOM 1', 'category' => 'ballroom']);
 
         try {
             $this->migrasiJeda()->up();
@@ -150,7 +150,7 @@ class CleaningBufferColumnTest extends TestCase
     public function test_the_buffer_can_be_changed_from_the_area_form(): void
     {
         $this->masukSebagaiAdmin();
-        $area = Area::create(['name' => 'BALLROOM 1', 'cleaning_buffer_minutes' => 60]);
+        $area = Area::create(['name' => 'BALLROOM 1', 'category' => 'ballroom', 'cleaning_buffer_minutes' => 60]);
 
         Livewire::test(ManageAreas::class)
             ->callTableAction('edit', $area, [
@@ -171,7 +171,7 @@ class CleaningBufferColumnTest extends TestCase
     public function test_clearing_the_buffer_in_the_form_stores_null(): void
     {
         $this->masukSebagaiAdmin();
-        $area = Area::create(['name' => 'VIP 1', 'cleaning_buffer_minutes' => 30]);
+        $area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant', 'cleaning_buffer_minutes' => 30]);
 
         Livewire::test(ManageAreas::class)
             ->callTableAction('edit', $area, [

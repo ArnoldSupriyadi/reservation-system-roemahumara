@@ -40,7 +40,7 @@ class ReservationFilamentTest extends TestCase
 
         // Area kini wajib diisi. Dibuat terpisah dari VIP 1 yang dipakai
         // occupyArea(), supaya form bawaan tidak bentrok dengan sendirinya.
-        $this->area = Area::create(['name' => 'REGULAR']);
+        $this->area = Area::create(['name' => 'REGULAR', 'category' => 'restaurant']);
     }
 
     private function formData(array $overrides = []): array
@@ -175,7 +175,7 @@ class ReservationFilamentTest extends TestCase
     /** Reservasi lain yang menempati VIP 1 pada 2026-08-07 jam 12.00. */
     private function occupyArea(): Area
     {
-        $area = Area::create(['name' => 'VIP 1']);
+        $area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
 
         Reservation::factory()->create([
             'area_id' => $area->id,
@@ -296,7 +296,7 @@ class ReservationFilamentTest extends TestCase
     /** Reservasi batal tidak memakai tempat, jadi tidak menuntut penjelasan. */
     public function test_a_cancelled_reservation_does_not_demand_a_remark(): void
     {
-        $area = Area::create(['name' => 'VIP 1']);
+        $area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
 
         Reservation::factory()->create([
             'area_id' => $area->id,

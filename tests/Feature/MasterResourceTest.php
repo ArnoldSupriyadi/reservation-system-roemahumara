@@ -70,7 +70,7 @@ class MasterResourceTest extends TestCase
 
     public function test_area_in_use_cannot_be_deleted(): void
     {
-        $area = Area::create(['name' => 'VIP 1']);
+        $area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
         Reservation::factory()->create(['area_id' => $area->id]);
 
         $this->expectException(QueryException::class);
@@ -87,7 +87,7 @@ class MasterResourceTest extends TestCase
     public static function masterPages(): array
     {
         return [
-            'area' => ['/cms/areas', Area::class, []],
+            'area' => ['/cms/areas', Area::class, ['category' => 'restaurant']],
             'jenis acara' => ['/cms/event-types', EventType::class, []],
             'menu' => ['/cms/menus', Menu::class, []],
             'kategori menu' => ['/cms/menu-categories', MenuCategory::class, []],

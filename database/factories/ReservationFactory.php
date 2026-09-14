@@ -35,7 +35,7 @@ class ReservationFactory extends Factory
             // areanya sendiri, test bentrok tidak akan pernah menemukan bentrok
             // dan lulus tanpa membuktikan apa pun.
             'area_id' => fn () => Area::query()->value('id')
-                ?? Area::create(['name' => 'AREA UJI'])->id,
+                ?? Area::create(['name' => 'AREA UJI', 'category' => 'restaurant'])->id,
             'start_time' => '12:00:00',
             'end_time' => null,
             'pax' => 4,

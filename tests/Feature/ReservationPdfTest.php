@@ -36,7 +36,7 @@ class ReservationPdfTest extends TestCase
             'email' => 'marluce@contoh.test',
             'pic_id' => $this->staff->id,
             'created_by' => $this->staff->id,
-            'area_id' => Area::create(['name' => 'VIP 1'])->id,
+            'area_id' => Area::create(['name' => 'VIP 1', 'category' => 'restaurant'])->id,
             'event_type_id' => EventType::create(['name' => 'GATHERING'])->id,
             'pax' => 27,
             'remark' => "Sekat dibuka jam 11.30.\nTagihan ke perusahaan.",

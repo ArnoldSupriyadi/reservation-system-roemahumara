@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Areas;
 
+use App\Enums\AreaCategory;
 use App\Filament\Resources\Areas\Pages\ManageAreas;
 use App\Models\Area;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -41,6 +43,14 @@ class AreaResource extends Resource
                 ->maxLength(80)
                 ->unique(ignoreRecord: true)
                 ->dehydrateStateUsing(fn (string $state) => mb_strtoupper(trim($state))),
+
+            // Wajib: area tanpa kategori tidak muncul di saringan form reservasi
+            // mana pun, jadi hilang dari form tanpa tanda (aturan #21).
+            Select::make('category')
+                ->label('Kategori')
+                ->options(AreaCategory::class)
+                ->required()
+                ->native(false),
 
             /*
              * Foto panduan, muncul di form reservasi saat area ini dipilih.
@@ -117,6 +127,12 @@ class AreaResource extends Resource
                     ->extraCellAttributes(['style' => 'width:1%; white-space:nowrap']),
 
                 TextColumn::make('name')->label('Nama')->searchable(),
+
+                TextColumn::make('category')
+                    ->label('Kategori')
+                    ->badge()
+                    ->extraHeaderAttributes(['style' => 'width:1%; white-space:nowrap'])
+                    ->extraCellAttributes(['style' => 'width:1%; white-space:nowrap']),
                 // Menyempit juga, supaya kolom Nama yang mengambil sisa lebar tabel.
                 IconColumn::make('is_active')
                     ->label('Aktif')

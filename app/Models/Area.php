@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AreaCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -9,11 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class Area extends Model
 {
-    protected $fillable = ['name', 'photo_path', 'is_active', 'cleaning_buffer_minutes'];
+    protected $fillable = ['name', 'category', 'photo_path', 'is_active', 'cleaning_buffer_minutes'];
 
     protected function casts(): array
     {
         return [
+            'category' => AreaCategory::class,
             'is_active' => 'boolean',
             'cleaning_buffer_minutes' => 'integer',
         ];
@@ -22,6 +24,17 @@ class Area extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where($query->qualifyColumn('is_active'), true);
+    }
+
+    /**
+     * Area dalam satu kategori. Satu tempat untuk form, tabel, widget, dan
+     * kalender publik — bukan empat where() yang berangsur berbeda.
+     */
+    public function scopeInCategory(Builder $query, AreaCategory|string $category): void
+    {
+        $nilai = $category instanceof AreaCategory ? $category->value : $category;
+
+        $query->where($query->qualifyColumn('category'), $nilai);
     }
 
     /**

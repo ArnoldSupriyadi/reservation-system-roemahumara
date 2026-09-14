@@ -715,6 +715,30 @@ memperbarui berkas ini akan membuat test berbunyi.
     datang sesudah. Data lama yang melanggar tidak diusik: aturan ini berlaku
     saat menyimpan, bukan saat membaca (sikap yang sama dengan aturan #18).
 
+21. **Kategori menempel di area, bukan di reservasi.** `areas.category` wajib
+    (`NOT NULL`, tanpa default), `VARCHAR(20)` yang dijaga enum
+    `App\Enums\AreaCategory` — `restaurant` atau `ballroom`. Reservasi TIDAK
+    menyimpan kategori; ia selalu dibaca dari areanya, sehingga reservasi
+    "Ballroom" di FOYE mustahil terbentuk. Area wajib (aturan #12), jadi tidak
+    ada keadaan yang butuh kategori tanpa area.
+
+    **Tidak ada nilai bawaan**, dan itu disengaja: ballroom baru yang lupa diisi
+    akan tercatat restoran tanpa ada yang tahu. **Bukan ENUM MySQL** (aturan #19).
+    **Kategori tidak menentukan jeda** — jeda tetap dari `cleaning_buffer_minutes`
+    (aturan #20); ballroom baru tidak otomatis berjeda, VIP yang butuh jeda tidak
+    perlu jadi Ballroom.
+
+    Daftar nama → kategori ada di **dua** tempat yang sengaja dijaga sejalan:
+    `MasterSeeder::KATEGORI` (pemasangan baru) dan konstanta `KATEGORI` di migrasi
+    `2026_09_14_000001` (server hidup). `AreaCategoryTest` menjaganya. Nama yang
+    tidak dikenal **melempar** di keduanya.
+
+    **Perubahan bentuk data master selalu lewat migrasi BARU.** Jangan menyunting
+    migrasi yang sudah jalan: ia tidak dijalankan ulang di server, kolomnya tidak
+    pernah muncul, dan test tetap hijau karena database test dibangun dari nol.
+    Dan **jangan memanggil `up()`/`down()` migrasi berisi DDL dari test** — DDL
+    MySQL meng-commit transaksi `RefreshDatabase`; uji method logikanya.
+
 ## API Filament v5 — jangan pakai pola v3
 
 - Form: `form(Schema $schema): Schema` dengan `Filament\Schemas\Schema` + `->components([...])`

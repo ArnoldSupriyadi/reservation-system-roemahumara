@@ -30,7 +30,7 @@ class ReservationNumberTest extends TestCase
         $this->actingAs($this->actor);
 
         // ReservationWriter mewajibkan area sejak 2026-08-22.
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
     }
 
     private function payload(array $overrides = []): array

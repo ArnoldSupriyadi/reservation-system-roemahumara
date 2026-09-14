@@ -21,7 +21,7 @@ class ConflictCheckerTest extends TestCase
     {
         parent::setUp();
         $this->checker = app(ConflictChecker::class);
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
     }
 
     private function existing(string $start, ?string $end = null): Reservation
@@ -87,7 +87,7 @@ class ConflictCheckerTest extends TestCase
     public function test_other_areas_are_ignored(): void
     {
         $this->existing('12:00:00', '15:00:00');
-        $other = Area::create(['name' => 'VIP 2']);
+        $other = Area::create(['name' => 'VIP 2', 'category' => 'restaurant']);
 
         $this->assertCount(0, $this->checker->check($other->id, '2026-08-09', '12:00', '15:00'));
     }
@@ -128,9 +128,9 @@ class ConflictCheckerTest extends TestCase
     /** @return array{0: Area, 1: Area, 2: Area} GRAND BALLROOM, BALLROOM 1, BALLROOM 2 */
     private function ballrooms(): array
     {
-        $all = Area::create(['name' => 'GRAND BALLROOM']);
-        $satu = Area::create(['name' => 'BALLROOM 1']);
-        $dua = Area::create(['name' => 'BALLROOM 2']);
+        $all = Area::create(['name' => 'GRAND BALLROOM', 'category' => 'ballroom']);
+        $satu = Area::create(['name' => 'BALLROOM 1', 'category' => 'ballroom']);
+        $dua = Area::create(['name' => 'BALLROOM 2', 'category' => 'ballroom']);
 
         $all->overlapWith($satu);
         $all->overlapWith($dua);

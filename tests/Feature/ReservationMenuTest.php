@@ -31,7 +31,7 @@ class ReservationMenuTest extends TestCase
         $this->writer = app(ReservationWriter::class);
         $this->actor = User::factory()->create();
         $this->actingAs($this->actor);
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
     }
 
     private function payload(array $overrides = []): array

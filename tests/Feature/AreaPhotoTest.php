@@ -148,7 +148,7 @@ class AreaPhotoTest extends TestCase
      */
     public function test_an_area_without_a_photo_has_no_photo_url(): void
     {
-        $area = Area::create(['name' => 'TANPA FOTO']);
+        $area = Area::create(['name' => 'TANPA FOTO', 'category' => 'restaurant']);
 
         $this->assertNull($area->photoUrl());
     }
@@ -157,7 +157,7 @@ class AreaPhotoTest extends TestCase
     {
         Storage::fake('public');
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'DENGAN FOTO', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'DENGAN FOTO', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         $this->assertStringContainsString('area/OUTDOOR.jpg', $area->photoUrl());
     }
@@ -173,7 +173,7 @@ class AreaPhotoTest extends TestCase
     public function test_the_photo_url_is_null_when_the_file_is_gone(): void
     {
         Storage::fake('public');
-        $area = Area::create(['name' => 'FOTONYA HILANG', 'photo_path' => 'area/HILANG.jpg']);
+        $area = Area::create(['name' => 'FOTONYA HILANG', 'category' => 'restaurant', 'photo_path' => 'area/HILANG.jpg']);
 
         $this->assertNull($area->photoUrl());
     }
@@ -189,7 +189,7 @@ class AreaPhotoTest extends TestCase
     public function test_the_stored_column_holds_a_relative_path_not_a_url(): void
     {
         Storage::fake('public');
-        $area = Area::create(['name' => 'DENGAN FOTO', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'DENGAN FOTO', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         $this->assertSame('area/OUTDOOR.jpg', $area->fresh()->photo_path);
     }
@@ -215,7 +215,7 @@ class AreaPhotoTest extends TestCase
         Storage::fake('public');
         $this->masukSebagaiStaf();
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -237,7 +237,7 @@ class AreaPhotoTest extends TestCase
     {
         Storage::fake('public');
         $this->masukSebagaiStaf();
-        $area = Area::create(['name' => 'BELUM DIFOTO']);
+        $area = Area::create(['name' => 'BELUM DIFOTO', 'category' => 'restaurant']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -278,7 +278,7 @@ class AreaPhotoTest extends TestCase
     {
         Storage::fake('public');
         $this->masukSebagaiStaf();
-        $area = Area::create(['name' => 'FOTONYA HILANG', 'photo_path' => 'area/HILANG.jpg']);
+        $area = Area::create(['name' => 'FOTONYA HILANG', 'category' => 'restaurant', 'photo_path' => 'area/HILANG.jpg']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -299,7 +299,7 @@ class AreaPhotoTest extends TestCase
         Storage::fake('public');
         $this->masukSebagaiStaf();
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -321,7 +321,7 @@ class AreaPhotoTest extends TestCase
         Storage::fake('public');
         $this->masukSebagaiStaf();
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -348,7 +348,7 @@ class AreaPhotoTest extends TestCase
         Storage::fake('public');
         $this->masukSebagaiStaf();
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         $html = Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -379,7 +379,7 @@ class AreaPhotoTest extends TestCase
     {
         Storage::fake('public');
         $this->masukSebagaiStaf();
-        $area = Area::create(['name' => 'BELUM DIFOTO']);
+        $area = Area::create(['name' => 'BELUM DIFOTO', 'category' => 'restaurant']);
 
         Livewire::test(CreateReservation::class)
             ->fillForm(['area_id' => $area->id])
@@ -400,7 +400,7 @@ class AreaPhotoTest extends TestCase
         Storage::fake('public');
         $this->masukSebagaiStaf();
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        $area = Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
         $reservasi = Reservation::factory()->create(['area_id' => $area->id]);
 
         Livewire::test(EditReservation::class, ['record' => $reservasi->getKey()])
@@ -422,7 +422,7 @@ class AreaPhotoTest extends TestCase
         Filament::setCurrentPanel('cms');
         $this->actingAs(User::factory()->admin()->create());
 
-        $area = Area::create(['name' => 'OUTDOOR']);
+        $area = Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant']);
 
         Livewire::test(ManageAreas::class)
             ->callTableAction('edit', $area, [
@@ -454,7 +454,7 @@ class AreaPhotoTest extends TestCase
         // kalau tidak ketemu. Sifat itu menguntungkan — path yang menggantung
         // menghasilkan sel kosong, bukan ikon gambar rusak.
         Storage::disk('public')->put('area/OUTDOOR.jpg', 'isi-gambar');
-        Area::create(['name' => 'OUTDOOR', 'photo_path' => 'area/OUTDOOR.jpg']);
+        Area::create(['name' => 'OUTDOOR', 'category' => 'restaurant', 'photo_path' => 'area/OUTDOOR.jpg']);
 
         // Lewat komponen Livewire-nya, bukan GET halaman: tabel Filament
         // dirender Livewire, sehingga HTML permintaan pertama belum memuat

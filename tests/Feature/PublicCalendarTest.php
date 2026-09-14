@@ -32,7 +32,7 @@ class PublicCalendarTest extends TestCase
         // Nama PIC sengaja dibuat mencolok dan tidak mungkin muncul kebetulan,
         // supaya assertDontSee() di bawah benar-benar bermakna.
         $this->pic = User::factory()->create(['name' => 'RAHASIAPIC']);
-        $this->area = Area::create(['name' => 'VIP 1']);
+        $this->area = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
         $this->month = Carbon::now()->format('Y-m');
     }
 

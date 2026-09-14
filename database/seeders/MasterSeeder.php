@@ -38,6 +38,27 @@ class MasterSeeder extends Seeder
         'GRAND BALLROOM' => 60,
     ];
 
+    /**
+     * Kategori tiap area. Kolomnya wajib, jadi setiap nama di $areas harus ada
+     * di sini — yang tidak ada MELEMPAR, sama seperti MELIPUTI dan JEDA.
+     *
+     * Server yang sudah hidup mendapat nilainya dari migrasi
+     * 2026_09_14_000001, yang punya daftar yang sama;
+     * AreaCategoryTest::test_the_migration_and_the_seeder_agree menjaga keduanya.
+     */
+    private const KATEGORI = [
+        'VIP 1' => 'restaurant',
+        'VIP 2' => 'restaurant',
+        'FOYE' => 'restaurant',
+        'INDOOR' => 'restaurant',
+        'SOFA' => 'restaurant',
+        'KORIDOR' => 'restaurant',
+        'OUTDOOR' => 'restaurant',
+        'BALLROOM 1' => 'ballroom',
+        'BALLROOM 2' => 'ballroom',
+        'GRAND BALLROOM' => 'ballroom',
+    ];
+
     public function run(): void
     {
         // Ballroom ditaruh di belakang, bukan disisipkan di tengah. Urutan larik
@@ -52,8 +73,20 @@ class MasterSeeder extends Seeder
         // Urutan tampilnya mengikuti id, dan id mengikuti urutan penyisipan di
         // sini — jadi urutan larik di atas tetap menentukan urutan di layar,
         // tanpa perlu kolom sort_order.
+        $tanpaKategori = array_diff($areas, array_keys(self::KATEGORI));
+
+        if ($tanpaKategori !== []) {
+            throw new RuntimeException(sprintf(
+                'MasterSeeder: area %s tidak punya kategori di KATEGORI. Kolom category wajib, '
+                .'jadi keduanya harus sejalan.',
+                implode(', ', $tanpaKategori)
+            ));
+        }
+
         foreach ($areas as $name) {
-            Area::firstOrCreate(['name' => $name]);
+            // Kategori hanya dipakai saat baris DIBUAT; baris yang sudah ada
+            // tidak diubah — sikap yang sama dengan JEDA dan AreaPhotoSeeder.
+            Area::firstOrCreate(['name' => $name], ['category' => self::KATEGORI[$name]]);
         }
 
         foreach ($eventTypes as $name) {

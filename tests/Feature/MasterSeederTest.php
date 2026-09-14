@@ -82,8 +82,8 @@ class MasterSeederTest extends TestCase
 
     public function test_active_scope_filters_inactive_rows(): void
     {
-        Area::create(['name' => 'VIP 3', 'is_active' => true]);
-        Area::create(['name' => 'GUDANG', 'is_active' => false]);
+        Area::create(['name' => 'VIP 3', 'category' => 'restaurant', 'is_active' => true]);
+        Area::create(['name' => 'GUDANG', 'category' => 'restaurant', 'is_active' => false]);
 
         $this->assertSame(['VIP 3'], Area::query()->active()->pluck('name')->all());
     }
