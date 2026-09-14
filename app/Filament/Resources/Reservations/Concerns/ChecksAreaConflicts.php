@@ -82,6 +82,34 @@ trait ChecksAreaConflicts
             ->send();
     }
 
+    /**
+     * Peringatan bentrok DI LANGKAH 1 wizard, sebelum Remark bisa diisi.
+     *
+     * Bukan penolakan: Remark baru ada di langkah 3, dan menolak di sini
+     * menyuruh staf mengisi kolom yang belum terlihat. Penolakan sebenarnya tetap
+     * requireRemarkWhenAreaConflicts() saat Simpan. Duplikat persis menyingkir,
+     * sama seperti di sana.
+     */
+    protected function warnAboutConflictsBeforeRemark(array $data, ?int $ignoreId = null): void
+    {
+        if (app(ReservationWriter::class)->findDuplicate($data, $ignoreId) !== null) {
+            return;
+        }
+
+        $conflicts = $this->areaConflicts($data, $ignoreId);
+
+        if ($conflicts->isEmpty()) {
+            return;
+        }
+
+        Notification::make()
+            ->warning()
+            ->title('Area bentrok')
+            ->body($this->describe($conflicts).'. Kalau memang disengaja, jelaskan alasannya di Remark pada langkah 3.')
+            ->persistent()
+            ->send();
+    }
+
     /** @return Collection<int, Reservation> */
     private function areaConflicts(array $data, ?int $ignoreId): Collection
     {

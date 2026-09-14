@@ -354,9 +354,22 @@ class AreaPhotoTest extends TestCase
             ->fillForm(['area_id' => $area->id])
             ->html();
 
+        /*
+         * Yang diperiksa: dari penanda dialog sampai </form> PENUTUP form Filament
+         * yang membungkusnya — bukan sampai akhir dokumen. Sejak form Create jadi
+         * wizard (2026-09-14), halaman merender form modal aksi Filament SESUDAH
+         * form utama ditutup; keduanya bersebelahan, bukan bersarang. Memotong
+         * sampai akhir dokumen menghitung form modal itu sebagai "bersarang".
+         */
+        $mulai = strpos($html, 'ru-area-photo-dialog');
+        $penutup = strpos($html, '</form>', $mulai);
+
+        $this->assertNotFalse($mulai, 'Markup pembesar foto tidak dirender.');
+        $this->assertNotFalse($penutup, 'Penanda dialog tidak berada di dalam form Filament.');
+
         $this->assertStringNotContainsString(
             '<form',
-            substr($html, strpos($html, 'ru-area-photo-dialog')),
+            substr($html, $mulai, $penutup - $mulai),
             'Markup pembesar foto memuat <form> bersarang di dalam form Filament.'
         );
 

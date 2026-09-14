@@ -237,7 +237,11 @@ satu: staf yang belum hafal ruangan sering ragu antara FOYE dan KORIDOR.
   sedangkan HTML dari server memang berisi form bersarangnya, sehingga test
   yang memeriksa keberadaan tombolnya tidak menangkap apa pun.
   `test_the_close_button_never_nests_a_form` karena itu memeriksa **markupnya**
-  — tidak ada `<form>` sesudah penanda dialog, dan tombolnya `type="button"`.
+  — tidak ada `<form>` di antara penanda dialog dan `</form>` penutup form
+  Filament yang membungkusnya, dan tombolnya `type="button"`. Batasnya `</form>`
+  penutup, bukan akhir dokumen: sejak form Create jadi wizard (2026-09-14),
+  halaman merender form modal aksi Filament **sesudah** form utama ditutup —
+  bersebelahan, bukan bersarang.
 
   Seluruh markup pembesarnya — **termasuk aturan CSS-nya** — hanya dirender
   kalau fotonya benar-benar ada. Bukan kerapian: kursor `zoom-in` di atas
@@ -451,6 +455,19 @@ memperbarui berkas ini akan membuat test berbunyi.
     seperti itu berangsur berbeda dan menghasilkan larangan yang berlaku saat
     membuat tapi tidak saat mengubah. Pemeriksaannya berjalan **sebelum**
     penulisan; `warnAboutConflicts()` sesudahnya.
+
+    **Form Create adalah wizard tiga langkah (2026-09-14); Edit tiga bagian di
+    satu halaman.** Isinya satu sumber — `ReservationForm::jadwalDanTempat()`,
+    `tamu()`, `menuDanCatatan()` — yang berbeda hanya wadahnya. Di wizard, tiap
+    aturan diperiksa **saat "Berikutnya" di langkah tempat kolomnya berada**,
+    karena Filament tidak kembali sendiri ke langkah yang error: jeda ballroom
+    menolak di langkah 1, bentrok area biasa hanya **peringatan** di langkah 1
+    (`warnAboutConflictsBeforeRemark()`, karena Remark baru ada di langkah 3),
+    duplikat menolak di langkah 2. Data diperiksa **sesudah**
+    `ReservationInput::normalize()`, dengan `guest_name` dijamin string.
+    Pemeriksaan saat Simpan dan lapis writer tetap berjalan. Jangan membuat
+    wizard di Edit, dan jangan membuat langkahnya `skippable` — keduanya membawa
+    kembali error yang tersembunyi di langkah lain.
 
     **Area bisa saling meliputi.** GRAND BALLROOM adalah BALLROOM 1 dan 2 dengan
     sekat dibuka, dicatat di tabel `area_overlaps` dan dipakai `ConflictChecker`
