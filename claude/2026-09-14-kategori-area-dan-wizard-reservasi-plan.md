@@ -1985,6 +1985,8 @@ git commit -m "kalender publik: saringan kategori dan label di panel detail"
 
 **Koreksi untuk Task 35 (ditemukan sebelum dikerjakan, 2026-09-14).** `ReservationsTable::configure()` memuat relasi lewat `modifyQueryUsing(... 'area:id,name' ...)`. Kolom `area.category` yang ditambahkan tanpa mengubah itu terbaca **null di setiap baris, tanpa error** — dan `assertSee('Ballroom')` tetap hijau karena kata itu ada di pilihan saringan. Karena itu `'area:id,name'` diganti `'area:id,name,category'`, dan `ReservationsCategoryTableTest` mendapat test keempat (`test_each_row_carries_its_category_state`) yang memeriksa state kolom per baris. Suite sesudah Task 35 = 570; Task 36 = 576; Task 37 = 584.
 
+**Koreksi untuk Task 36 (2026-09-14).** Helper `di()` di `DashboardCategoryTest` versi rencana memberi semua reservasi nama tamu `'Tamu Uji'` dan jam 11:00. Dua reservasi di tanggal yang sama dengan nama dan jam mulai itu adalah `dedupe_key`, dan database menolak baris keduanya (`UniqueConstraintViolationException`) — test gagal karena datanya, bukan karena kodenya belum ada. Nama bawaannya jadi `"Tamu {$area}"`. `PublicCalendarCategoryTest` tidak kena: kedua reservasinya bernama berbeda.
+
 **Wizard tidak bisa dibuktikan test sepenuhnya.** Letak pesan error di layar dan perpindahan langkah di peramban wajib diperiksa dengan mata (Task 34 Step 9).
 
 **Kalau seluruh suite tiba-tiba merah dengan `SQLSTATE[HY000] [2002]`,** MySQL (MAMP) mati. Kalau merah dengan data yang "bocor" antar test sesudah menambah test migrasi, ada test yang memanggil `up()`/`down()` berisi DDL — lihat Global Constraints.

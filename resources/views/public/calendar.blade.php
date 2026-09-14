@@ -6,8 +6,23 @@
     <section class="mb-5 flex flex-wrap items-center gap-3">
         <h2 class="text-2xl font-black uppercase">{{ $monthLabel }}</h2>
 
-        <a href="{{ route('public.calendar', ['bulan' => $previousMonth]) }}" rel="nofollow" class="brut-btn">‹ Sebelumnya</a>
-        <a href="{{ route('public.calendar', ['bulan' => $nextMonth]) }}" rel="nofollow" class="brut-btn">Berikutnya ›</a>
+        {{-- array_filter membuang kategori yang kosong, supaya "Semua" tidak
+             menulis ?kategori= telanjang di setiap tautan. --}}
+        <a href="{{ route('public.calendar', array_filter(['bulan' => $previousMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">‹ Sebelumnya</a>
+        <a href="{{ route('public.calendar', array_filter(['bulan' => $nextMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">Berikutnya ›</a>
+
+        {{-- Saringan kategori. Tombol aktif ditandai aria-current, bukan hanya
+             tampilannya. "Semua" menghapus parameternya. --}}
+        <nav class="flex flex-wrap gap-2" aria-label="Kategori">
+            @foreach (['' => 'Semua', 'restaurant' => 'Restaurant', 'ballroom' => 'Ballroom'] as $nilai => $label)
+                <a
+                    href="{{ route('public.calendar', array_filter(['bulan' => $month, 'kategori' => $nilai])) }}"
+                    rel="nofollow"
+                    @class(['brut-btn', 'brut-chip-selected' => ($kategori ?? '') === $nilai])
+                    @if (($kategori ?? '') === $nilai) aria-current="page" @endif
+                >{{ $label }}</a>
+            @endforeach
+        </nav>
 
         <a href="{{ route('public.ballroom') }}" rel="nofollow" class="brut-btn ms-auto">Kalender ballroom</a>
 
@@ -60,7 +75,7 @@
 
                                     @foreach (($byDate[$cell['iso']] ?? collect()) as $r)
                                         <a
-                                            href="{{ route('public.calendar', ['bulan' => $month, 'pilih' => $r->id]) }}"
+                                            href="{{ route('public.calendar', array_filter(['bulan' => $month, 'pilih' => $r->id, 'kategori' => $kategori])) }}"
                                             @class([
                                                 'brut-chip',
                                                 'brut-chip-booked' => $r->status?->value === 'confirmed',
@@ -131,7 +146,8 @@
                 </div>
                 <div>
                     <dt class="text-[10px] font-black uppercase tracking-widest">Area</dt>
-                    <dd class="text-sm font-bold">{{ $selected->area?->name ?? 'Belum ditentukan' }}</dd>
+                    {{-- Satu ekspresi: "GRAND BALLROOM · Ballroom" tetap satu teks utuh. --}}
+                    <dd class="text-sm font-bold">{{ $selected->area ? $selected->area->name.' · '.$selected->area->category->getLabel() : 'Belum ditentukan' }}</dd>
                 </div>
                 <div>
                     <dt class="text-[10px] font-black uppercase tracking-widest">Jenis acara</dt>

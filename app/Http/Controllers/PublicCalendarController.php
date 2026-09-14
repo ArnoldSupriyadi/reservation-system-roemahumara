@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AreaCategory;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Support\MonthGrid;
@@ -42,13 +43,23 @@ class PublicCalendarController extends Controller
         // Disaring di sini, di batas HTTP, supaya MonthGrid tetap bertipe ketat.
         $bulan = $request->query('bulan');
         $month = MonthGrid::normalize(is_string($bulan) ? $bulan : null);
-        $reservations = $this->reservationsIn($month);
+
+        // Seperti bulan: larik dan nilai asing — termasuk huruf besar, yang
+        // sengaja tidak disamakan — jatuh ke "Semua", disaring di batas HTTP.
+        $kategoriMentah = $request->query('kategori');
+        $kategori = is_string($kategoriMentah) ? AreaCategory::tryFrom($kategoriMentah) : null;
+
+        $reservations = $this->reservationsIn($month, $kategori);
 
         $pilih = $request->query('pilih');
         $selectedId = is_scalar($pilih) ? (int) $pilih : 0;
 
         return view('public.calendar', [
             'month' => $month,
+            // Nilai string atau null — dipakai tombol kategori dan diteruskan ke
+            // setiap tautan halaman, supaya saringannya tidak hilang saat pindah
+            // bulan atau membuka detail.
+            'kategori' => $kategori?->value,
             'monthLabel' => MonthGrid::label($month),
             'previousMonth' => MonthGrid::shift($month, -1),
             'nextMonth' => MonthGrid::shift($month, 1),
@@ -102,15 +113,19 @@ class PublicCalendarController extends Controller
      *
      * @return Collection<int, Reservation>
      */
-    private function reservationsIn(string $month): Collection
+    private function reservationsIn(string $month, ?AreaCategory $kategori = null): Collection
     {
         [$year, $monthNumber] = explode('-', $month);
 
         return Reservation::query()
             ->select(self::KOLOM_PUBLIK)
-            ->with(['area:id,name', 'eventType:id,name', 'menus:id,name,menu_category_id', 'menus.category:id,name', 'pic:id,name'])
+            ->with(['area:id,name,category', 'eventType:id,name', 'menus:id,name,menu_category_id', 'menus.category:id,name', 'pic:id,name'])
             ->whereYear('reservation_date', (int) $year)
             ->whereMonth('reservation_date', (int) $monthNumber)
+            // Kategori milik AREA, bukan kolom reservasi — KOLOM_PUBLIK tidak
+            // berubah (aturan #10, #21). Disaring di query, bukan di Blade, atas
+            // alasan yang sama dengan select() dan saringan status batal.
+            ->when($kategori, fn ($q) => $q->whereHas('area', fn ($area) => $area->inCategory($kategori)))
             // Reservasi batal tidak ditampilkan ke umum. Blade menganggap semua
             // yang bukan CONFIRMED sebagai "Sedang dijajaki", jadi kalau yang
             // batal ikut termuat, pengunjung membaca slot yang sudah bebas

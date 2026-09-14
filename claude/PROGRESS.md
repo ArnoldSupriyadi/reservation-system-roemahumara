@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **541 hijau, 1634 assertion**, ± 5 menit (sesudah v3 + noindex halaman publik, 2026-09-14) |
+| Test | **584 hijau, 1830 assertion**, ± 5 menit (sesudah v4 Task 32–37, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -119,6 +119,48 @@ data jeda melempar kalau nama ballroom tidak ketemu, termasuk ketika tabel
 menjalankan `migrate` sebelum seeder, jadi suite akan merah seluruhnya dan
 pemasangan baru gagal di `migrate`. Diperbaiki di dokumen rencana: tabel kosong
 dilewati (seeder yang mengisi), tabel berisi tanpa nama ballroom tetap melempar.
+
+---
+
+## v4: kategori area dan wizard form reservasi (Task 32–37)
+
+- Spec: `claude/2026-09-14-kategori-area-dan-wizard-reservasi-design.md`
+- Rencana: `claude/2026-09-14-kategori-area-dan-wizard-reservasi-plan.md`
+
+Diminta Arnold 2026-09-14: data lebih rapi dan terstruktur. Area dikelompokkan
+Restaurant (VIP 1, VIP 2, FOYE, INDOOR, SOFA, KORIDOR, OUTDOOR) dan Ballroom
+(BALLROOM 1, BALLROOM 2, GRAND BALLROOM); kategori menempel di area, tidak
+disimpan di reservasi (aturan #21). Form Create jadi wizard tiga langkah.
+
+| Task | Isi | Status |
+|---|---|---|
+| 32 | Kolom wajib `areas.category`, satu migrasi baru, seeder, `/cms/areas` | **selesai** |
+| 33 | Pilihan Kategori menyaring Area di form | **selesai** |
+| 34 | Wizard 3 langkah di Create, tiga bagian di Edit | **selesai** |
+| 35 | Saringan dan kolom Kategori di daftar reservasi | **selesai** |
+| 36 | Tombol kategori di dashboard | **selesai** |
+| 37 | Saringan kategori di kalender publik | **selesai** |
+
+Atas permintaan Arnold, keenam task dikerjakan dan di-commit berurutan tanpa
+jeda review per task; review dilakukan sekaligus sesudahnya.
+
+**Menunggu review Arnold, dengan pemeriksaan mata di peramban:**
+
+- `/cms/reservations/create`: tiga langkah; Area terkunci sampai kategori
+  dipilih; jeda ballroom tertahan di langkah 1 dengan pesan di Jam mulai;
+  bentrok area biasa hanya notifikasi; duplikat tertahan di langkah 2;
+  ringkasan langkah 3 benar; Simpan hanya di langkah 3.
+- Halaman Edit: tiga bagian tanpa wizard, kategori terisi dari area.
+- `/cms/reservations`: saringan dan kolom Kategori.
+- Dashboard: tombol Semua / Restaurant / Ballroom.
+- `/`: tombol kategori, tautan bulan dan chip membawa `?kategori=`, label di
+  panel detail.
+- `/cms/areas`: kolom dan pilihan Kategori.
+
+**Sebelum dan sesudah deploy:** migrasi `2026_09_14_000001` berhenti dengan pesan
+kalau ada area yang namanya tidak dikenal. Area contoh `RUANGAN 1` di database dev
+sudah dihapus 2026-09-14 atas izin Arnold; periksa `/cms/areas` produksi sebelum
+deploy. Database dev perlu `php artisan migrate`.
 
 ---
 

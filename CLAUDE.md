@@ -64,6 +64,13 @@ Punya tiga rentang:
 | Minggu ini | satu minggu penuh, termasuk yang lampau | tidak ada |
 | Bulan ini | satu bulan penuh, termasuk yang lampau | tidak ada |
 
+**Tombol kategori** (Semua / Restaurant / Ballroom, 2026-09-14) memakai mekanisme
+yang sama dengan rentang (`$kategori`, `pilihKategori()`). Saringannya **di query
+bersama** — aman, karena kategori tidak memotong periode; saringan `>= hari ini`
+tetap hanya di cabang Terdekat. Batas 10 Terdekat berlaku **sesudah** disaring.
+Pita tanggal lampau tetap ditentukan rentang saja. Nilai kategori yang tidak
+dikenal jatuh ke Semua — properti Livewire bisa diubah dari peramban.
+
 Minggu dan bulan memuat periode **penuh**, bukan dipotong dari hari ini:
 pertanyaan "bulan ini ada apa saja" hampir selalu berarti seluruh bulannya, dan
 memotongnya membuat "Bulan ini" nyaris kosong setiap akhir bulan. Saringan
@@ -398,7 +405,12 @@ memperbarui berkas ini akan membuat test berbunyi.
    `BallroomTimeline::forDate(publik: true)` memakai `KOLOM_PUBLIK`, bukan daftar
    sendiri. Reservasi `cancelled` juga disaring di query itu (aturan #9).
    `BallroomCalendarPublicTest::test_the_remaining_private_columns_are_never_even_loaded`
-   memeriksa `getAttributes()` model yang diserahkan ke view. Dilarang menambahkan keduanya ke `select()`
+   memeriksa `getAttributes()` model yang diserahkan ke view.
+
+   **Saringan kategori `?kategori=`** di `/` (2026-09-14) lewat relasi area —
+   kategori milik area, bukan kolom reservasi, jadi `KOLOM_PUBLIK` tidak berubah
+   (aturan #21). Nilai asing, huruf besar, dan larik jatuh ke Semua; tautan bulan
+   dan chip membawa parameternya. Dilarang menambahkan keduanya ke `select()`
    itu — keduanya kontak pribadi tamu, dan nilainya justru bertambah sekarang
    karena semua konteks di sekitarnya sudah terbuka.
 
