@@ -6,6 +6,7 @@ use App\Enums\ReservationStatus;
 use App\Models\Area;
 use App\Models\Reservation;
 use App\Services\BallroomTimeline;
+use Carbon\Carbon;
 use Database\Seeders\MasterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -211,6 +212,49 @@ class BallroomTimelineTest extends TestCase
         $this->assertArrayNotHasKey('phone', $reservasi->getAttributes());
         $this->assertArrayNotHasKey('email', $reservasi->getAttributes());
         $this->assertArrayHasKey('guest_name', $reservasi->getAttributes());
+    }
+
+    public function test_a_readable_date_is_kept(): void
+    {
+        $this->assertSame('2026-09-11', BallroomTimeline::tanggal('2026-09-11'));
+    }
+
+    /**
+     * Parameter tanggal datang dari URL, yang bisa diketik sembarangan. Yang
+     * tidak terbaca jatuh ke hari ini, tidak melempar — halaman publik tidak
+     * boleh tumbang gara-gara URL. Tanggal yang "melimpah" (bulan 13) juga
+     * ditolak, bukan digeser diam-diam ke tahun berikutnya.
+     */
+    public function test_an_unreadable_date_falls_back_to_today(): void
+    {
+        $this->travelTo(Carbon::parse('2026-09-11 10:30:00'));
+
+        foreach (['', 'abc', '2026-13-45', '2026-02-30', '11-09-2026', null, ['2026-09-12'], 20260912] as $masukan) {
+            $this->assertSame('2026-09-11', BallroomTimeline::tanggal($masukan), var_export($masukan, true));
+        }
+    }
+
+    public function test_shifting_a_date_crosses_months(): void
+    {
+        $this->assertSame('2026-09-10', BallroomTimeline::geser('2026-09-11', -1));
+        $this->assertSame('2026-10-01', BallroomTimeline::geser('2026-09-30', 1));
+    }
+
+    /**
+     * Posisi garis "sekarang" hanya ada pada hari ini, dan dihitung dari jam
+     * venue (APP_TIMEZONE), sama seperti blok-bloknya.
+     */
+    public function test_the_now_position_exists_only_on_today(): void
+    {
+        $this->travelTo(Carbon::parse('2026-09-11 10:30:00'));
+
+        $hariIni = $this->hari();
+        $this->assertTrue($hariIni['hari_ini']);
+        $this->assertEqualsWithDelta(630 / 1440 * 100, $hariIni['sekarang'], 0.01);
+
+        $besok = app(BallroomTimeline::class)->forDate('2026-09-12');
+        $this->assertFalse($besok['hari_ini']);
+        $this->assertNull($besok['sekarang']);
     }
 
     public function test_another_date_is_empty(): void

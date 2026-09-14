@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **512 hijau, 1548 assertion**, ± 5 menit (sesudah Task 29, 2026-09-14) |
+| Test | **528 hijau, 1595 assertion**, ± 5 menit (sesudah Task 30, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -89,8 +89,8 @@ GitHub dan deploy dikerjakan Arnold sendiri.
 | 27 | Penegakan di `ReservationWriter` | **selesai** 2026-09-14 |
 | 28 | Penegakan di form lewat trait bersama | **selesai** 2026-09-14 |
 | 29 | `BallroomTimeline` | **selesai** 2026-09-14 |
-| 30 | Penggambar Blade + halaman CMS | berikutnya |
-| 31 | Halaman publik `/ballroom` | belum |
+| 30 | Penggambar Blade + halaman CMS | **selesai** 2026-09-14 — pemeriksaan mata di peramban (Step 7) **belum**, ikut review Arnold |
+| 31 | Halaman publik `/ballroom` | berikutnya |
 
 **Koreksi rencana sebelum Task 25 dimulai (2026-09-14).** Versi pertama migrasi
 data jeda melempar kalau nama ballroom tidak ketemu, termasuk ketika tabel

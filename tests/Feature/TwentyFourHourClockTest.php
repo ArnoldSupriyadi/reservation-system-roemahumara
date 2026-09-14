@@ -122,6 +122,31 @@ class TwentyFourHourClockTest extends TestCase
         $this->assertStringNotContainsString('7:00 PM', $html);
     }
 
+    /**
+     * Permukaan keenam: kalender ballroom.
+     *
+     * Reservasi di setUp ada di Area::first() — VIP 1, yang bukan kolom
+     * kalender ini — jadi test ini membuat satu di ballroom. Yang diperiksa
+     * label bloknya (19:00–21:30), bukan sekadar label baris jam: '19:00'
+     * selalu ada di sumbu jam, dan tidak membuktikan apa pun tentang bloknya.
+     */
+    public function test_the_ballroom_calendar_shows_twenty_four_hour(): void
+    {
+        Reservation::factory()->create([
+            'reservation_date' => today(),
+            'start_time' => '19:00',
+            'end_time' => '21:30',
+            'guest_name' => 'Acara Ballroom Malam',
+            'area_id' => Area::where('name', 'BALLROOM 1')->sole()->id,
+            'pic_id' => $this->staf->id,
+        ]);
+
+        $this->get('/cms/ballroom-calendar')
+            ->assertOk()
+            ->assertSee('19:00–21:30')
+            ->assertDontSee('7:00 PM');
+    }
+
     public function test_the_export_writes_twenty_four_hour(): void
     {
         $spreadsheet = app(ReservationSpreadsheet::class);

@@ -1485,6 +1485,15 @@ Run: `php artisan test --filter=BallroomCalendarCmsTest`
 
 Tambahkan satu test di `tests/Feature/TwentyFourHourClockTest.php` yang membuka kalender ballroom dengan booking berjam 19:00 dan memastikan layarnya berbunyi `19:00`, bukan `7 PM`. Berkas itu sudah menjaga lima permukaan lain dengan jam yang sama, dipilih justru karena angkanya berubah di format 12 jam; kalender ini jadi yang keenam.
 
+**Koreksi saat pengerjaan (2026-09-14).**
+1. **Normalisasi tanggal, geser hari, dan posisi "sekarang" pindah ke `BallroomTimeline`** (`tanggal()`, `geser()`, keluaran `hari_ini` dan `sekarang`), bukan di halaman. CMS dan halaman publik (Task 31) membaca parameter yang sama; dua salinan penjagaan berangsur berbeda. Larik (`?tanggal[]=`) dan tanggal melimpah (`2026-13-45`, `2026-02-30`) jatuh ke hari ini.
+2. **Penanda garis "sekarang" adalah atribut `data-ru-bt-sekarang`, dan skripnya mencari lewat KELAS.** Nama kelas ada di `<style>` pada tanggal mana pun; kalau skrip menyebut atribut penanda, teksnya juga selalu tertulis — keduanya membuat `assertDontSee` mustahil hijau.
+3. **JavaScript biasa, bukan Alpine**, karena Blade yang sama dipakai halaman publik.
+4. **Rentang jam blok dirakit dalam satu ekspresi.** `{{ $mulai }}@if (...)–{{ $selesai }}@endif` terbelah penanda morph Livewire `<!--[if BLOCK]>` di halaman CMS, dan permukaan keenam `TwentyFourHourClockTest` merah. Dicatat di aturan #18 `CLAUDE.md`.
+5. Test penolakan memakai role yang **boleh masuk panel tapi tanpa `ViewReservation`** — `User::canAccessPanel()` hanya memeriksa `is_active`, jadi pengguna tanpa role pun lolos pintu panel dan yang menolak memang `canAccess()`.
+
+`BallroomCalendarCmsTest`: 11 test. `BallroomTimelineTest` +4 (tanggal, geser, sekarang).
+
 - [ ] **Step 7: Periksa dengan mata di peramban**
 
 Test tidak bisa membuktikan tampilan. Buka `/cms/ballroom-calendar`, pastikan: blok berada di jam yang benar, pita bersih-bersih terlihat di kedua sisi, blok GRAND membentang tiga kolom, halaman terbuka tergulir di sekitar 07:00, dan garis merah berada di jam venue yang benar.

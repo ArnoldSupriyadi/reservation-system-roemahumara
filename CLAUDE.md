@@ -573,8 +573,19 @@ memperbarui berkas ini akan membuat test berbunyi.
     ujung aplikasi. Di berkas export, jam ditulis sebagai **teks**, bukan nilai
     waktu — sel bertipe waktu akan ditampilkan ulang Excel menurut locale
     komputer pembacanya, dan 19:00 berubah jadi 7:00 PM tanpa berkasnya berubah.
-    `TwentyFourHourClockTest` memeriksa kelima permukaannya sekaligus dengan jam
-    19:00, dipilih justru karena angkanya berubah di format 12 jam.
+    `TwentyFourHourClockTest` memeriksa keenam permukaannya sekaligus dengan jam
+    19:00, dipilih justru karena angkanya berubah di format 12 jam. Yang keenam,
+    kalender ballroom, ditambahkan 2026-09-14.
+
+    **Rentang jam dirakit dalam SATU ekspresi Blade, tanpa `@if` di tengahnya.**
+    Di dalam komponen Livewire (seluruh halaman CMS), setiap `@if` dibungkus
+    penanda morph `<!--[if BLOCK]><![endif]-->`, sehingga
+    `{{ $mulai }}@if ($selesai)–{{ $selesai }}@endif` terbelah jadi
+    `19:00<!--[if BLOCK]>…-->–21:30`: tampak utuh di layar, tapi bukan lagi satu
+    teks, dan `assertSee('19:00–21:30')` merah. Tulis
+    `{{ $mulai.($selesai !== null ? '–'.$selesai : '') }}`. Jebakan ini tidak
+    muncul di halaman publik yang bukan Livewire, jadi test permukaan publik
+    saja tidak menangkapnya.
 
     **Kolom jam adalah `TextInput`, bukan `TimePicker`, dan itu keputusan sadar
     (2026-08-25).** Kolom Jam mulai menerima `12.00-15.00` dan memecahnya sendiri

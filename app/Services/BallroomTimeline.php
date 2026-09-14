@@ -7,6 +7,7 @@ use App\Http\Controllers\PublicCalendarController;
 use App\Models\Area;
 use App\Models\Reservation;
 use App\Support\Jam;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,7 +31,38 @@ class BallroomTimeline
     private const MENIT_SEHARI = 1440;
 
     /**
-     * @return array{tanggal: string, kolom: list<array{id: int, nama: string, jeda: int}>, blok: list<array<string, mixed>>}
+     * Tanggal dari URL (`?tanggal=2026-09-11`), atau hari ini kalau tidak terbaca.
+     *
+     * Tidak pernah melempar: parameter ini datang dari URL yang bisa diketik
+     * sembarangan, dan halaman publik tidak boleh tumbang karenanya. Larik
+     * (`?tanggal[]=x`) dan tanggal yang "melimpah" (`2026-13-45`, `2026-02-30`)
+     * sama-sama jatuh ke hari ini — yang kedua bukan digeser diam-diam ke bulan
+     * berikutnya seperti kebiasaan parser tanggal PHP.
+     *
+     * Di sini, bukan di halaman: CMS dan halaman publik membaca parameter yang
+     * sama, dan dua salinan penjagaan akan berangsur berbeda.
+     */
+    public static function tanggal(mixed $masukan): string
+    {
+        $hariIni = today()->toDateString();
+
+        if (! is_string($masukan) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $masukan) !== 1) {
+            return $hariIni;
+        }
+
+        [$tahun, $bulan, $hari] = array_map('intval', explode('-', $masukan));
+
+        return checkdate($bulan, $hari, $tahun) ? $masukan : $hariIni;
+    }
+
+    /** Tanggal lain, bergeser sejumlah hari — untuk tautan kemarin/besok. */
+    public static function geser(string $tanggal, int $hari): string
+    {
+        return CarbonImmutable::parse($tanggal)->addDays($hari)->toDateString();
+    }
+
+    /**
+     * @return array{tanggal: string, hari_ini: bool, sekarang: ?float, kolom: list<array{id: int, nama: string, jeda: int}>, blok: list<array<string, mixed>>}
      */
     public function forDate(string $date, bool $publik = false): array
     {
@@ -109,8 +141,17 @@ class BallroomTimeline
             }
         }
 
+        // Jam venue (APP_TIMEZONE), bukan jam komputer pembaca. Ini hanya titik
+        // awal; Blade menggerakkannya dengan teknik TodayWidget.
+        $hariIni = $date === today()->toDateString();
+        $sekarang = now();
+
         return [
             'tanggal' => $date,
+            'hari_ini' => $hariIni,
+            'sekarang' => $hariIni
+                ? ($sekarang->hour * 60 + $sekarang->minute) / self::MENIT_SEHARI * 100
+                : null,
             'kolom' => $areas
                 ->map(fn (Area $area) => [
                     'id' => $area->id,
