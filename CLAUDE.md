@@ -91,6 +91,40 @@ Hal lain yang perlu diketahui:
   `resources/views/filament/tabs-full-width.blade.php`. Sorotan hover dibatasi ke
   `.fi-wi-table` supaya tabel di halaman resource tidak ikut berubah.
 
+## Kalender ballroom
+
+Tampilan satu hari 00:00–24:00, tiga kolom: BALLROOM 1, BALLROOM 2, GRAND
+BALLROOM. Dua permukaan: **`/cms/ballroom-calendar`** (Filament page, dicek
+`Ability::ViewReservation`) dan **`/ballroom`** (publik, tanpa Livewire). Untuk
+MEMBACA — penyuntingan tetap lewat form reservasi, yang memegang seluruh
+penjagaan.
+
+- **Satu mesin, satu penggambar.** Geometri dihitung sekali di
+  `App\Services\BallroomTimeline`; gambarnya satu Blade `ballroom.timeline`
+  yang dipakai kedua permukaan. **Jangan menghitung ulang posisi blok di
+  Blade**, dan jangan membuat penggambar kedua untuk halaman publik.
+- **Kolomnya dari data**: area yang punya `cleaning_buffer_minutes`, diurutkan
+  id — bukan daftar nama. Pita bersih-bersih bergaris miring digambar di
+  **kedua sisi** acara (zona terlindung aturan #20), tidak untuk yang batal.
+- **Membentang, bukan `occupiedAreaIds()` apa adanya.** `area_overlaps` dua
+  arah, jadi BALLROOM 1 juga "beririsan" dengan GRAND. X membentang ke kolom Y
+  hanya bila X punya **lebih banyak** pasangan irisan daripada Y; `kolom` adalah
+  kolom paling kiri yang ditutupi. Kalau kelak ada bagian yang masuk dua
+  keseluruhan sekaligus, aturan ini perlu ditinjau.
+- **Data lama yang tumpang tindih berbagi lebar**, bersebelahan — blok yang
+  menutupi blok lain membuat acara terlihat hilang.
+- **Tanggal dari `?tanggal=`**, dibaca `BallroomTimeline::tanggal()`: larik dan
+  tanggal melimpah (`2026-02-30`) jatuh ke hari ini, tidak melempar.
+- **CSS di `<style>`, JavaScript biasa.** Tailwind tidak dimuat Filament, dan
+  Alpine belum tentu dimuat halaman publik. Warna memakai variabel Filament
+  dengan cadangan.
+- **Garis merah "sekarang" hanya pada hari ini**, digerakkan dengan teknik jam
+  venue `TodayWidget`. Penanda test-nya atribut `data-ru-bt-sekarang`, dan
+  skripnya mencari lewat **kelas** — nama kelas selalu ada di `<style>`, dan
+  skrip yang menyebut atribut penanda membuat teksnya selalu tertulis, sehingga
+  ketiadaannya tidak bisa diuji.
+- **Rentang jam dirakit dalam satu ekspresi** — lihat aturan #18.
+
 ## Export Excel
 
 Tombol **Export Excel** di toolbar `/cms/reservations`, dilayani
@@ -353,7 +387,14 @@ memperbarui berkas ini akan membuat test berbunyi.
    `BallroomTimeline` untuk kalender ballroom — **satu daftar untuk semua
    permukaan publik**. Jangan menyalinnya ke tempat lain: menarik satu kolom
    dari satu halaman sementara halaman lain tetap membukanya adalah kebocoran
-   yang tidak terlihat. Dilarang menambahkan keduanya ke `select()`
+   yang tidak terlihat.
+
+   **Permukaan publik kedua: `/ballroom`** (kalender ballroom, 2026-09-14).
+   Kolom terlarangnya sama dan ditegakkan di tempat yang sama — `select()` di
+   `BallroomTimeline::forDate(publik: true)` memakai `KOLOM_PUBLIK`, bukan daftar
+   sendiri. Reservasi `cancelled` juga disaring di query itu (aturan #9).
+   `BallroomCalendarPublicTest::test_the_remaining_private_columns_are_never_even_loaded`
+   memeriksa `getAttributes()` model yang diserahkan ke view. Dilarang menambahkan keduanya ke `select()`
    itu — keduanya kontak pribadi tamu, dan nilainya justru bertambah sekarang
    karena semua konteks di sekitarnya sudah terbuka.
 

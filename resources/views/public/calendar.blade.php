@@ -9,7 +9,9 @@
         <a href="{{ route('public.calendar', ['bulan' => $previousMonth]) }}" rel="nofollow" class="brut-btn">‹ Sebelumnya</a>
         <a href="{{ route('public.calendar', ['bulan' => $nextMonth]) }}" rel="nofollow" class="brut-btn">Berikutnya ›</a>
 
-        <p class="brut-count ms-auto">{{ $total }} Booking</p>
+        <a href="{{ route('public.ballroom') }}" rel="nofollow" class="brut-btn ms-auto">Kalender ballroom</a>
+
+        <p class="brut-count">{{ $total }} Booking</p>
     </section>
 
     <div class="brut-box overflow-x-auto">

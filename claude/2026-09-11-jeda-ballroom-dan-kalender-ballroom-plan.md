@@ -1577,6 +1577,13 @@ Route::get('/ballroom', BallroomCalendarController::class)->name('public.ballroo
 
 Run: `php artisan test --filter=BallroomCalendarPublicTest`
 
+**Koreksi saat pengerjaan (2026-09-14).**
+1. **Daftar kolom di Step 3 TIDAK dipakai.** Daftar itu memuat `reservation_number` dan `pax_max`, yang keduanya tertutup di halaman publik `/` — `pax_max` sengaja tidak dibuka dan membukanya keputusan pemilik sistem (aturan #10, #16). Yang terpasang: `PublicCalendarController::KOLOM_PUBLIK`, konstanta yang sama dengan `/` (dibuat di Task 29), sehingga kedua halaman publik tidak pernah berbeda batas.
+2. **Kedua kalender publik saling menaut** (`/` ↔ `/ballroom`); tanpa itu `/ballroom` hanya bisa dicapai oleh yang tahu alamatnya.
+3. **Tautan navigasi hari ber-`rel="nofollow"`**, sama seperti tombol bulan di `/`, supaya mesin pencari tidak menelusuri tanggal tanpa ujung.
+
+`BallroomCalendarPublicTest`: 11 test, termasuk "blok memang ada" di test kolom pribadi — tanpa itu test tersebut lolos tanpa memeriksa apa pun kalau bloknya tidak termuat.
+
 - [ ] **Step 7: Perbarui CLAUDE.md dan PROGRESS.md**
 
 Di `CLAUDE.md` aturan #10: tambahkan `/ballroom` sebagai permukaan publik kedua, dengan catatan bahwa kolom terlarangnya sama dan ditegakkan di tempat yang sama. Di `claude/PROGRESS.md`: tandai pekerjaan ini selesai, perbarui angka test dan commit terakhir.

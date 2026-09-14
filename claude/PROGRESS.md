@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **528 hijau, 1595 assertion**, ± 5 menit (sesudah Task 30, 2026-09-14) |
+| Test | **539 hijau, 1629 assertion**, ± 5 menit (sesudah Task 31 — v3 selesai, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -90,7 +90,28 @@ GitHub dan deploy dikerjakan Arnold sendiri.
 | 28 | Penegakan di form lewat trait bersama | **selesai** 2026-09-14 |
 | 29 | `BallroomTimeline` | **selesai** 2026-09-14 |
 | 30 | Penggambar Blade + halaman CMS | **selesai** 2026-09-14 — pemeriksaan mata di peramban (Step 7) **belum**, ikut review Arnold |
-| 31 | Halaman publik `/ballroom` | berikutnya |
+| 31 | Halaman publik `/ballroom` | **selesai** 2026-09-14 |
+
+**v3 selesai seluruhnya (2026-09-14), menunggu review Arnold.** Atas permintaan
+Arnold, Task 29–31 dikerjakan dan di-commit berurutan tanpa jeda review per
+task; review dilakukan sekaligus sesudahnya. Yang perlu diperiksa dengan mata,
+karena test tidak bisa membuktikannya:
+
+- `/cms/ballroom-calendar` dan `/ballroom`: blok berada di jam yang benar, pita
+  bergaris miring di **kedua** sisi acara, GRAND BALLROOM membentang tiga
+  kolom, halaman terbuka tergulir di sekitar 07:00, garis merah hanya pada hari
+  ini dan di jam Jakarta yang benar.
+- Menu "Kalender ballroom" di grup Reservasi; tautan "Kalender ballroom" di `/`
+  dan "Kalender bulanan" di `/ballroom`.
+- Form reservasi: booking ballroom yang terlalu rapat ditolak di kolom Jam mulai
+  dengan jam paling awal yang boleh.
+
+Pemeriksaan di peramban belum dilakukan Claude: ekstensi Chrome tidak merespons
+pada 2026-09-14.
+
+Keputusan yang masih milik pemilik sistem: `/ballroom` menambah satu halaman
+publik yang dapat terindeks, berisi nama tamu, perusahaan, PIC, dan remark —
+sama dengan `/` (lihat "Sudah live" poin 2 di bawah).
 
 **Koreksi rencana sebelum Task 25 dimulai (2026-09-14).** Versi pertama migrasi
 data jeda melempar kalau nama ballroom tidak ketemu, termasuk ketika tabel

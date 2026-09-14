@@ -26,7 +26,9 @@
 
 <div class="ru-bt" data-ru-bt style="--ru-bt-kolom: {{ $jumlahKolom }};">
     <div class="ru-bt-nav">
-        <a class="ru-bt-tombol" href="{{ $tautan['kemarin'] }}">‹ Kemarin</a>
+        {{-- nofollow, sama seperti tombol bulan di kalender publik: tanpa itu
+             mesin pencari menelusuri tanggal satu per satu tanpa ujung. --}}
+        <a class="ru-bt-tombol" href="{{ $tautan['kemarin'] }}" rel="nofollow">‹ Kemarin</a>
 
         {{-- GET biasa: tanggalnya ikut di URL, jadi tautannya bisa dikirim ke
              orang lain. Halaman CMS ini tidak dibungkus <form> Filament, jadi
@@ -41,10 +43,10 @@
             >
         </form>
 
-        <a class="ru-bt-tombol" href="{{ $tautan['besok'] }}">Besok ›</a>
+        <a class="ru-bt-tombol" href="{{ $tautan['besok'] }}" rel="nofollow">Besok ›</a>
 
         @unless ($timeline['hari_ini'])
-            <a class="ru-bt-tombol" href="{{ $tautan['hari_ini'] }}">Hari ini</a>
+            <a class="ru-bt-tombol" href="{{ $tautan['hari_ini'] }}" rel="nofollow">Hari ini</a>
         @endunless
 
         <p class="ru-bt-tanggal">

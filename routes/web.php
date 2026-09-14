@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\BallroomCalendarController;
 use App\Http\Controllers\PublicCalendarController;
 use Illuminate\Support\Facades\Route;
 
 // `/` tidak lagi mengalihkan ke /cms. Staf masuk lewat /cms langsung.
 Route::get('/', PublicCalendarController::class)->name('public.calendar');
+
+// Kalender ballroom satu hari. Permukaan publik kedua — batas kolomnya sama
+// dengan `/` (aturan #10 CLAUDE.md), ditegakkan di BallroomTimeline.
+Route::get('/ballroom', BallroomCalendarController::class)->name('public.ballroom');
 
 /*
  * Dokumen cetak reservasi TIDAK didaftarkan di sini.
