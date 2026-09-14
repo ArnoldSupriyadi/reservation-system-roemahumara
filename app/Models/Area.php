@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\Storage;
 
 class Area extends Model
 {
-    protected $fillable = ['name', 'photo_path', 'is_active'];
+    protected $fillable = ['name', 'photo_path', 'is_active', 'cleaning_buffer_minutes'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'is_active' => 'boolean',
+            'cleaning_buffer_minutes' => 'integer',
+        ];
     }
 
     public function scopeActive(Builder $query): void

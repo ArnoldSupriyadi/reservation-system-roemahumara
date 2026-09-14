@@ -355,9 +355,9 @@ Di `app/Filament/Resources/Areas/AreaResource.php`, tambahkan sesudah `FileUploa
 - [ ] **Step 8: Jalankan test, pastikan hijau**
 
 Run: `php artisan test --filter=CleaningBufferColumnTest`
-Expected: PASS (6 test)
+Expected: PASS (8 test — enam di atas, ditambah dua test form `/cms/areas` yang ditulis saat pengerjaan: nilai bisa diubah, dan dikosongkan tersimpan NULL)
 
-Lalu seluruh suite: `php artisan test` — Expected: PASS, 467.
+Lalu seluruh suite: `php artisan test` — Expected: PASS, 469.
 
 - [ ] **Step 9: Commit**
 

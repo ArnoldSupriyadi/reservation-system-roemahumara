@@ -23,6 +23,21 @@ class MasterSeeder extends Seeder
         'GRAND BALLROOM' => ['BALLROOM 1', 'BALLROOM 2'],
     ];
 
+    /**
+     * Jeda bersih-bersih per area, dalam menit. Yang tidak disebut di sini
+     * tidak tunduk aturan jeda sama sekali.
+     *
+     * Didaftarkan tegas seperti MELIPUTI, dan karena alasan yang sama: nama
+     * yang diketik ulang di dua tempat berangsur berbeda tanpa bersuara.
+     * Server yang sudah hidup mendapat nilainya dari migrasi
+     * 2026_09_11_000002, bukan dari sini — deploy tidak menjalankan seeder.
+     */
+    private const JEDA = [
+        'BALLROOM 1' => 60,
+        'BALLROOM 2' => 60,
+        'GRAND BALLROOM' => 60,
+    ];
+
     public function run(): void
     {
         // Ballroom ditaruh di belakang, bukan disisipkan di tengah. Urutan larik
@@ -50,6 +65,35 @@ class MasterSeeder extends Seeder
         $this->call(MenuSeeder::class);
 
         $this->linkOverlappingAreas();
+        $this->fillCleaningBuffers();
+    }
+
+    /**
+     * Mengisi jeda bersih-bersih dari JEDA.
+     *
+     * Nama yang tidak ketemu MELEMPAR, sama seperti linkOverlappingAreas():
+     * dilewati diam-diam berarti aturan jedanya tidak pernah hidup sementara
+     * seeder dilaporkan sukses. Lewat save() per baris (aturan #2).
+     */
+    private function fillCleaningBuffers(): void
+    {
+        $terdaftar = Area::whereIn('name', array_keys(self::JEDA))->get()->keyBy('name');
+
+        $hilang = array_diff(array_keys(self::JEDA), $terdaftar->keys()->all());
+
+        if ($hilang !== []) {
+            throw new RuntimeException(sprintf(
+                'MasterSeeder: area %s tidak ada di daftar $areas, padahal disebut di JEDA. '
+                .'Keduanya harus sejalan, kalau tidak aturan jeda bersih-bersih mati tanpa memberi tanda.',
+                implode(', ', $hilang)
+            ));
+        }
+
+        foreach (self::JEDA as $nama => $menit) {
+            $area = $terdaftar[$nama];
+            $area->cleaning_buffer_minutes = $menit;
+            $area->save();
+        }
     }
 
     /**
