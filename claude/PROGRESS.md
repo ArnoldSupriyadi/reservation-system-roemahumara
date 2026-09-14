@@ -11,8 +11,8 @@ ke sini.
 Perbarui berkas ini setiap kali sebuah keputusan diambil atau sebuah task
 selesai — bukan setiap commit.
 
-**Terakhir diperbarui:** 2026-09-10 — sandi awal seeder pindah ke kode (`Umara2026!`),
-`.env` jadi penimpa opsional.
+**Terakhir diperbarui:** 2026-09-14 — spec dan rencana v3 (jeda bersih-bersih
+ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 
 ---
 
@@ -20,20 +20,20 @@ selesai — bukan setiap commit.
 
 | | |
 |---|---|
-| Cabang | `main`, working tree bersih, seluruhnya sudah di-push |
-| Commit terakhir | `9b1214c` "migrasi: samakan nama area server lama dengan MasterSeeder" (2026-09-08, di-push 2026-09-09) |
+| Cabang | `main`, seluruhnya sudah di-push |
+| Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **456 hijau, 1413 assertion**, ± 3–5 menit |
+| Test | **461 hijau, 1426 assertion**, ± 5 menit (diperiksa 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
-Tidak ada pekerjaan yang tergantung setengah jalan. Tidak ada branch lain, tidak
-ada PR — pekerjaan masuk **langsung ke `main`**, dan pengamannya suite test yang
-hijau, bukan review. Jalankan `php artisan test` sampai hijau sebelum commit.
+Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
+pengamannya suite test yang hijau, bukan review. Jalankan `php artisan test`
+sampai hijau sebelum commit.
 
 ## Yang sudah selesai
 
-**Task 0–24 seluruhnya**, yaitu kedua dokumen rencana sampai habis: model dan
-penulisan reservasi, panel CMS Filament, role dan permission, nomor reservasi
+**Task 0–24 seluruhnya**, yaitu kedua dokumen rencana pertama sampai habis: model
+dan penulisan reservasi, panel CMS Filament, role dan permission, nomor reservasi
 `RU-R1`, kalender publik, dan gaya neo-brutalism.
 
 Setelah Task 24, pekerjaan berjalan di luar dokumen rencana. Berurutan:
@@ -48,90 +48,61 @@ Setelah Task 24, pekerjaan berjalan di luar dokumen rencana. Berurutan:
 | `0856f18` | `MasterSeeder::MELIPUTI` jadi sumber tunggal pasangan area yang saling meliputi |
 | `76f31d9`, `fdea24c` | Foto panduan area: kolom `areas.photo_path`, pratinjau di form reservasi, thumbnail di `/cms/areas`, `AreaPhotoSeeder` |
 | `9b1214c` | Migrasi data: nama area di server lama disamakan dengan `MasterSeeder` |
+| `3b9cf9e` | Foto area di form Create/Edit dengan placeholder "No image"; sandi awal seeder pindah ke konstanta `Umara2026!`, `.env` jadi penimpa opsional |
+| `5c64875`, `0c25312` | Foto di form bisa diperbesar lewat `<dialog>`; tombol tutupnya tidak lagi membungkus `<form>` (bug: kliknya mencoba menyimpan reservasi) |
 
 Masing-masing sudah punya aturannya sendiri di `CLAUDE.md` (nomor 15–18 dan
-bagian Dashboard/Export). Baca dari sana, bukan dari sini — di sini hanya
-urutannya.
-
-**Belum di-commit (2026-09-10):** sandi awal seeder tidak lagi wajib datang dari
-`INITIAL_USER_PASSWORD` di `.env`. Nilai kosong dulu membuat `db:seed` melempar;
-sekarang ia jatuh ke konstanta `SANDI_BAWAAN` = `Umara2026!` di trait
-`Concerns\ReadsInitialPassword`, dan `.env` yang terisi tetap menimpanya.
-Diminta Arnold karena penjagaan lama menghentikan seeder di mesin baru bahkan
-ketika yang dibutuhkan cuma tabel master. Ongkosnya dicatat di `CLAUDE.md`
-bagian **Akun** dan di `deploy/CHECKPOINT.md`: sandi itu ada di repositori, jadi
-server produksi **wajib** mengisi `.env` sebelum seeder pertama kali dijalankan.
+bagian Dashboard, Export, Foto panduan area, Akun). Baca dari sana, bukan dari
+sini — di sini hanya urutannya.
 
 ---
 
-## Yang memblokir pekerjaan berikutnya
+## Yang sedang dikerjakan: v3, Task 25–31
 
-### Survei meja — menunggu Arnold di lapangan
+- Spec: `claude/2026-09-11-jeda-ballroom-dan-kalender-ballroom-design.md`
+- Rencana: `claude/2026-09-11-jeda-ballroom-dan-kalender-ballroom-plan.md`
 
-Brainstorm 2026-08-28: satuan reservasi pindah dari **area** ke **nomor meja**.
-Prosesnya berhenti di tengah atas permintaan Arnold, untuk melihat keadaan
-lapangan dulu. **Jangan mulai implementasi apa pun sampai jawabannya masuk.**
+Diminta pemilik sistem 2026-09-11. Dua bagian:
 
-Rancangan tersampaikan sampai **Bagian 1 dari 6** (bentuk data). Lima sisanya
-belum ditulis: deteksi bentrok, form dan penyimpanan, tujuh permukaan tampilan,
-migrasi data yang sudah hidup di VPS, dan test.
+1. **Jeda bersih-bersih 60 menit**, wajib dan ditolak keras, hanya untuk BALLROOM
+   1, BALLROOM 2, dan GRAND BALLROOM (Task 25–28). Aturan #12 kehilangan
+   jangkauannya di ketiga ballroom — tumpang tindih di sana tidak lagi bisa
+   diloloskan dengan mengisi Remark.
+2. **Kalender ballroom** satu hari 00:00–24:00, di `/cms/ballroom-calendar` dan
+   publik di `/ballroom` (Task 29–31).
 
-**Sudah diputuskan — jangan ditanyakan ulang:**
+Task 25–28 berguna sendiri tanpa 29–31. Kalau berhenti di tengah, berhenti
+sesudah Task 28.
 
-- Nomor meja **ditetapkan tergantung jenis acara**. Acara besar cukup area;
-  makan biasa butuh nomor meja.
-- Kapasitas kursi tiap area **belum pernah dihitung** dan tidak ada di kepala
-  siapa pun.
-- **Pendekatan C dipilih**: meja jadi unit yang dijaga sistem lewat tabel pivot.
-  Rekomendasi saya waktu itu pendekatan A (kolom `capacity` nullable di `areas`);
-  C dipilih justru karena ia menjawab "sudah penuh?" tanpa menghitung kursi —
-  penuh berarti tidak ada meja tersisa. Pilihan ini menggantikan jawaban Arnold
-  sebelumnya bahwa meja "cukup dicatat, tidak dijaga".
-- **Tidak ada tumpang tindih non-hierarki**, jadi `parent_id` aman dipakai.
-- **Venue punya dua lantai, dan lantai bisa dipesan utuh.** Borongan satu lantai
-  tidak menyentuh lantai lain, jadi lantai adalah baris `areas` yang bisa
-  dipesan, bukan kolom keterangan. Karena itu **tidak** ada kolom `areas.floor`.
-- **GRAND BALLROOM = seluruh lantai 3.** Tidak ada tempat lain di sana, jadi
-  TIDAK dibuat baris "LANTAI 3" terpisah — dua baris untuk satu ruang fisik yang
-  sama hanya membuat staf menebak harus memilih yang mana.
-- **Batas kedalaman dua tingkat dicabut.** Alasan lamanya (MySQL 5.7 tanpa
-  recursive CTE) tidak berlaku: `areas` hanya ± 30 baris, jadi seluruh pohon
-  dimuat sekali ke memori dan ditelusuri di PHP.
+| Task | Isi | Status |
+|---|---|---|
+| 25 | Kolom `areas.cleaning_buffer_minutes`, migrasi data, `MasterSeeder`, form area | berikutnya |
+| 26 | `CleaningBufferChecker` | belum |
+| 27 | Penegakan di `ReservationWriter` | belum |
+| 28 | Penegakan di form lewat trait bersama | belum |
+| 29 | `BallroomTimeline` | belum |
+| 30 | Penggambar Blade + halaman CMS | belum |
+| 31 | Halaman publik `/ballroom` | belum |
 
-Pohon yang disepakati:
+**Koreksi rencana sebelum Task 25 dimulai (2026-09-14).** Versi pertama migrasi
+data jeda melempar kalau nama ballroom tidak ketemu, termasuk ketika tabel
+`areas` masih **kosong**. `RefreshDatabase` dan pemasangan server baru sama-sama
+menjalankan `migrate` sebelum seeder, jadi suite akan merah seluruhnya dan
+pemasangan baru gagal di `migrate`. Diperbaiki di dokumen rencana: tabel kosong
+dilewati (seeder yang mengisi), tabel berisi tanpa nama ballroom tetap melempar.
 
-```
-LANTAI 1 (akar)                GRAND BALLROOM (akar, = lantai 3)
-├── VIP 1                      ├── BALLROOM 1
-├── VIP 2                      └── BALLROOM 2
-├── FOYE
-├── INDOOR ── MEJA ...
-├── SOFA ──── MEJA ...
-├── KORIDOR
-└── OUTDOOR ─ MEJA ...
-```
+---
 
-Aturan bentrok, satu kalimat untuk semua tingkat: **sebuah unit terpakai kalau
-ia sendiri, salah satu INDUKNYA, atau salah satu BAGIANNYA sedang dipesan.**
-Bersaudara (MEJA 3 vs MEJA 4, VIP 1 vs INDOOR) tidak saling bentrok.
+## Rancangan meja — ditutup 2026-09-11
 
-**Dua hal yang masih menggantung — tanyakan ini dulu saat Arnold kembali:**
+Brainstorm 2026-08-28 untuk memindahkan satuan reservasi dari area ke nomor meja
+(pendekatan C, pohon area lewat `parent_id`) berhenti di Bagian 1 dari 6 sambil
+menunggu survei lapangan. Pada 2026-09-11 rancangan itu **ditutup**: sistem tetap
+memakai area (spec v3 bagian 7). Jangan dibuka lagi tanpa permintaan pemilik
+sistem.
 
-1. **Persetujuan Arnold** untuk menghapus `reservations.area_id`. Itu menurunkan
-   kewajiban mengisi area dari tiga lapis jadi dua (form + `ReservationWriter`,
-   tanpa `NOT NULL` di database), sehingga melonggarkan aturan #12 `CLAUDE.md`
-   yang ditulis sebagai keputusan sadar. Persetujuannya milik pemilik sistem,
-   bukan keputusan teknis.
-2. **Hasil survei lapangan:** ada berapa meja, di INDOOR/SOFA/OUTDOOR yang mana
-   saja, dan penomorannya seperti apa. Ditanyakan juga apakah borongan lantai 1
-   punya sebutan lain di lapangan selain "LANTAI 1".
-
-Temuan yang menurunkan ongkos dan layak diingat: `dedupe_key` **tidak** memuat
-`area_id` — isinya hanya tanggal, nama tamu, dan jam mulai — jadi generated
-column MySQL (aturan #1) tidak ikut terguncang oleh perubahan ini.
-
-*(Deployment bagian 8 sudah tidak di sini — selesai 2026-09-07, lihat "Sudah
-live" di bawah.)*
+Kalau kelak dibuka kembali, seluruh keputusan dan pohon area yang sudah disepakati
+ada di riwayat git berkas ini — versi sebelum commit v3.
 
 ---
 
@@ -152,8 +123,10 @@ karena keputusannya milik pemilik sistem, bukan teknis:
 2. `robots.txt` mengizinkan kalender publik diindeks mesin pencari — lengkap
    dengan nama tamu, perusahaan, PIC, dan remark (aturan #10 `CLAUDE.md`).
    Pelonggaran kolom itu dulu diminta saat sistem masih di jaringan lokal.
+   Halaman `/ballroom` dari v3 akan menambah satu permukaan dengan data yang sama.
 3. Sebelas akun staf masih bersandi sama; selama itu `activity_log` bisa
-   menunjuk orang yang keliru.
+   menunjuk orang yang keliru. Sandi awal `Umara2026!` kini ada di repositori,
+   jadi server wajib mengisi `INITIAL_USER_PASSWORD` sebelum seeder pertama.
 
 **2026-09-10 — foto area dan nama area sampai ke produksi.** Kesepuluh foto
 bawaan tersaji di `/storage/area/*.jpg` dengan ukuran byte yang sama persis
