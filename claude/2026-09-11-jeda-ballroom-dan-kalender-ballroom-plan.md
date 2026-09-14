@@ -1410,7 +1410,14 @@ Expected: FAIL — `Class "App\Services\BallroomTimeline" not found`.
 - [ ] **Step 4: Jalankan test, pastikan hijau**
 
 Run: `php artisan test --filter=BallroomTimelineTest`
-Expected: PASS (9 test)
+Expected: PASS (14 test)
+
+**Koreksi saat pengerjaan (2026-09-14).** Yang terpasang berbeda dari Step 3 di atas dalam tiga hal:
+1. **`rentang_kolom` TIDAK dari `occupiedAreaIds()` apa adanya.** `area_overlaps` disimpan dua arah (aturan #12), jadi `occupiedAreaIds()` milik BALLROOM 1 berisi GRAND juga — mengikuti rencana akan membuat blok BALLROOM 1 membentang tiga kolom, dan `test_a_single_ballroom_does_not_span` merah. Aturan yang terpasang: X membentang ke kolom Y bila keduanya beririsan **dan X punya lebih banyak pasangan irisan daripada Y** (GRAND dua, tiap bagian satu).
+2. **`kolom` adalah indeks kolom PALING KIRI yang ditutupi**, bukan kolom area itu sendiri. GRAND ada di kolom paling kanan; bentangan tiga yang dimulai dari sana keluar dari layar.
+3. **Permukaan publik membatasi kolom di query**, bukan hanya menyaring `cancelled`. Query-nya ada di service ini, bukan di controller, jadi tanpa itu `phone` dan `email` ikut dimuat (aturan #10). Daftarnya dipindah jadi `PublicCalendarController::KOLOM_PUBLIK` dan dipakai kedua halaman publik — bukan disalin.
+
+`lebar`/`geser` persen dari bentangan blok itu sendiri; blok yang tumpang tindih dikelompokkan bila jamnya berimpit **dan** bentangan kolomnya beririsan. Pita bersih-bersih tidak dibuat untuk reservasi `cancelled`. Test tambahan: area tanpa jeda bukan kolom, durasi bawaan tanpa jam selesai, BALLROOM 2 tidak membentang, blok beda kolom tetap lebar penuh, batal tanpa pita, dan kolom pribadi tak pernah dimuat.
 
 - [ ] **Step 5: Commit**
 

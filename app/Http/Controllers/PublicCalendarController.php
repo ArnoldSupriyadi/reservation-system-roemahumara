@@ -11,6 +11,31 @@ use Illuminate\View\View;
 
 class PublicCalendarController extends Controller
 {
+    /**
+     * Satu-satunya daftar kolom reservasi yang boleh dimuat untuk halaman publik.
+     *
+     * Konstanta, supaya setiap permukaan publik memakai daftar yang SAMA —
+     * kalender bulanan di sini dan kalender ballroom (BallroomTimeline). Dua
+     * salinan daftar ini akan berangsur berbeda, dan menarik kembali satu kolom
+     * dari satu halaman sementara halaman lain tetap membukanya adalah
+     * kebocoran yang tidak terlihat. Riwayat dan larangannya ada di docblock
+     * reservationsIn() di bawah.
+     */
+    public const KOLOM_PUBLIK = [
+        'id',
+        'reservation_date',
+        'start_time',
+        'end_time',
+        'status',
+        'area_id',
+        'event_type_id',
+        'pax',
+        'guest_name',
+        'company',
+        'pic_id',
+        'remark',
+    ];
+
     public function __invoke(Request $request): View
     {
         // query() mengembalikan array bila pengunjung mengirim `?bulan[]=x`.
@@ -68,7 +93,10 @@ class PublicCalendarController extends Controller
      * terbaca "10 orang" di halaman publik, karena `paxLabel()` membaca
      * `pax_max` sebagai null pada model yang kolomnya tidak ikut dipilih. Itu
      * angka yang sudah pasti, bukan angka yang keliru. Menambahkannya cukup
-     * menyisipkan 'pax_max' ke select() di bawah.
+     * menyisipkan 'pax_max' ke KOLOM_PUBLIK di atas.
+     *
+     * Daftarnya kini konstanta KOLOM_PUBLIK, dipakai juga oleh kalender ballroom;
+     * mengubahnya berlaku untuk kedua halaman publik sekaligus.
      *
      * @return Collection<int, Reservation>
      */
@@ -77,20 +105,7 @@ class PublicCalendarController extends Controller
         [$year, $monthNumber] = explode('-', $month);
 
         return Reservation::query()
-            ->select([
-                'id',
-                'reservation_date',
-                'start_time',
-                'end_time',
-                'status',
-                'area_id',
-                'event_type_id',
-                'pax',
-                'guest_name',
-                'company',
-                'pic_id',
-                'remark',
-            ])
+            ->select(self::KOLOM_PUBLIK)
             ->with(['area:id,name', 'eventType:id,name', 'menus:id,name,menu_category_id', 'menus.category:id,name', 'pic:id,name'])
             ->whereYear('reservation_date', (int) $year)
             ->whereMonth('reservation_date', (int) $monthNumber)

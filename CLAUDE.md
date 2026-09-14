@@ -348,7 +348,12 @@ memperbarui berkas ini akan membuat test berbunyi.
 
 10. **Halaman publik: hanya `phone` dan `email` yang masih tertutup.** Batasnya
    ditegakkan lewat `select()` eksplisit di `PublicCalendarController`, bukan
-   dengan tidak menulisnya di Blade. Dilarang menambahkan keduanya ke `select()`
+   dengan tidak menulisnya di Blade. Daftarnya konstanta
+   `PublicCalendarController::KOLOM_PUBLIK` (sejak 2026-09-14), dipakai juga
+   `BallroomTimeline` untuk kalender ballroom — **satu daftar untuk semua
+   permukaan publik**. Jangan menyalinnya ke tempat lain: menarik satu kolom
+   dari satu halaman sementara halaman lain tetap membukanya adalah kebocoran
+   yang tidak terlihat. Dilarang menambahkan keduanya ke `select()`
    itu — keduanya kontak pribadi tamu, dan nilainya justru bertambah sekarang
    karena semua konteks di sekitarnya sudah terbuka.
 
