@@ -1,2 +1,10 @@
+# Halaman publik (/ dan /ballroom) ditandai <meta name="robots" content="noindex">
+# di resources/views/layouts/public.blade.php — itulah yang menjauhkannya dari
+# hasil pencarian (keputusan pemilik sistem, 2026-09-14).
+#
+# Berkas ini SENGAJA tidak memblokir apa pun. "Disallow: /" terdengar lebih
+# ketat, tapi Google yang dilarang membuka halaman tidak pernah membaca tanda
+# noindex di dalamnya: halaman yang terlanjur terindeks akan tetap tercantum,
+# hanya tanpa cuplikan. Dijaga SearchEngineIndexingTest.
 User-agent: *
 Disallow:

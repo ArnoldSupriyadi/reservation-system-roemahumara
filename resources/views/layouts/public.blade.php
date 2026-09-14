@@ -3,6 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Tidak diindeks mesin pencari (keputusan pemilik sistem, 2026-09-14).
+         Halaman publik memuat nama tamu, perusahaan, PIC, dan remark tanpa
+         login; ia tetap bisa dibuka lewat tautan, tapi tidak boleh muncul di
+         hasil pencarian. Di layout, supaya berlaku untuk / dan /ballroom
+         sekaligus. JANGAN "menguatkannya" dengan Disallow: / di robots.txt —
+         lihat komentar di berkas itu. --}}
+    <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Jadwal Roemah Umara')</title>
 
     {{-- Favicon. Dibuat dari ornamen logo gold lewat scripts/buat-aset-logo.php.

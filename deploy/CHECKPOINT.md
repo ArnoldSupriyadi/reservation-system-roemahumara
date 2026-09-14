@@ -59,15 +59,15 @@ Ketiganya terpantau 2026-09-07 dan **belum** dikerjakan:
    dikerjakan" di bawah. Aplikasi di balik reverse proxy juga perlu memercayai
    proxy-nya (`TrustProxies`), kalau tidak Laravel bisa mengira koneksinya
    `http` dan menolak menyetel cookie `secure`.
-3. **`robots.txt` masih `Disallow:` kosong — mengizinkan semua.** Halaman `/`
-   menampilkan nama tamu, perusahaan, PIC, dan remark **tanpa login**, sedangkan
-   remark di sistem ini terbiasa memuat keterangan pembayaran. Di jaringan lokal
-   itu hanya terbaca orang kantor; sekarang terbaca siapa saja **dan boleh
-   diindeks mesin pencari**. Ini keputusan pemilik sistem, bukan keputusan
-   teknis — aturan #10 `CLAUDE.md` mencatat pelonggaran kolomnya memang atas
-   permintaan eksplisit Arnold, tapi permintaan itu diberikan saat sistem masih
-   di jaringan lokal. Menariknya kembali cukup menghapus kolomnya dari
-   `select()` di `PublicCalendarController`.
+3. ~~Halaman publik boleh diindeks mesin pencari~~ — **selesai 2026-09-14**,
+   keputusan Arnold. `/` dan `/ballroom` kini membawa
+   `<meta name="robots" content="noindex, nofollow">` lewat layout publik.
+   `robots.txt` **sengaja tetap** `Disallow:` kosong: memblokir seluruh situs
+   membuat Google tidak pernah membaca tanda `noindex`, sehingga halaman yang
+   terlanjur terindeks tetap tercantum. Yang **tidak** berubah: nama tamu,
+   perusahaan, PIC, dan remark tetap terbaca siapa pun yang punya tautannya.
+   Menarik kolom tertentu cukup menghapusnya dari
+   `PublicCalendarController::KOLOM_PUBLIK` (berlaku untuk kedua halaman).
 
 Dan dua hal yang sejak awal ditandai "berhenti jadi opsional begitu server
 menghadap internet" — sekarang saatnya:
@@ -236,8 +236,9 @@ Dicatat di sini supaya tidak hilang; rinciannya di RUNBOOK bagian 8.
   halaman publik sudah `https://reservation.roemahumara.com/...` (2026-09-07).
   Pastikan secret `APP_URL` di GitHub ikut berubah, kalau belum
 - Redirect `http://` → `https://` belum ada — port 80 masih menjawab 200
-- `robots.txt` masih mengizinkan seluruh halaman diindeks, termasuk kalender
-  publik berisi nama tamu dan remark
+- ~~Kalender publik boleh diindeks mesin pencari~~ — **selesai 2026-09-14**:
+  `/` dan `/ballroom` ber-`noindex`; `robots.txt` sengaja tidak memblokir
+  (lihat blok ⚠️ di atas)
 - Login SSH dengan sandi masih terbuka (bagian 1d)
 - Sepuluh akun staf **belum dibuat** — jalankan `db:seed --class=StaffSeeder`
   setelah `INITIAL_USER_PASSWORD` diisi. Sesudahnya sebelas akun memakai sandi

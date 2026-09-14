@@ -82,8 +82,10 @@ class PublicCalendarController extends Controller
      * - 2026-08-22: guest_name, pic_id, dan remark. Ini pelonggaran yang jauh
      *   lebih besar dan konsekuensinya perlu diketahui siapa pun yang membaca
      *   berkas ini: remark adalah catatan internal yang di sistem ini terbiasa
-     *   memuat keterangan pembayaran, dan halaman ini terbuka tanpa login serta
-     *   dapat terindeks mesin pencari. Kalau suatu saat diputuskan menarik
+     *   memuat keterangan pembayaran, dan halaman ini terbuka tanpa login.
+     *   Sejak 2026-09-14 ia ber-noindex (layout publik), jadi tidak masuk
+     *   hasil pencarian — tapi tetap terbaca siapa pun yang punya tautannya.
+     *   Kalau suatu saat diputuskan menarik
      *   kembali, cukup hapus ketiganya dari select() di bawah — Blade akan
      *   menampilkan nilai kosong, bukan error.
      *

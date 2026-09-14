@@ -401,8 +401,17 @@ memperbarui berkas ini akan membuat test berbunyi.
    Halaman ini dulu dibatasi lima kolom. Pada 2026-08-22 dilonggarkan bertahap
    atas permintaan eksplisit pemilik sistem: `pax`, `menu_style_id`, lalu
    `guest_name`, `pic_id`, `remark`, lalu `company`. Yang perlu disadari pembaca
-   berkas ini: halaman terbuka tanpa login dan dapat terindeks mesin pencari,
-   sedangkan remark di sistem ini terbiasa memuat keterangan pembayaran.
+   berkas ini: halaman terbuka tanpa login, sedangkan remark di sistem ini
+   terbiasa memuat keterangan pembayaran.
+
+   **Tidak diindeks mesin pencari (2026-09-14, keputusan pemilik sistem).**
+   Layout publik membawa `<meta name="robots" content="noindex, nofollow">`,
+   berlaku untuk `/` dan `/ballroom` sekaligus. Halamannya tetap bisa dibuka
+   siapa pun yang punya tautannya — `noindex` hanya menjauhkannya dari hasil
+   pencarian, bukan pengganti login. **`robots.txt` sengaja TIDAK
+   `Disallow: /`**: Google yang dilarang membuka halaman tidak pernah membaca
+   tanda `noindex`, dan halaman yang terlanjur terindeks tetap tercantum.
+   `SearchEngineIndexingTest` menjaga keduanya.
    Menariknya kembali cukup dengan menghapus kolomnya dari `select()`; Blade akan
    menampilkan nilai kosong, bukan error.
 

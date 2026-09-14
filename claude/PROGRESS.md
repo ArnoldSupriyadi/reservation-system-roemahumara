@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **539 hijau, 1629 assertion**, ± 5 menit (sesudah Task 31 — v3 selesai, 2026-09-14) |
+| Test | **541 hijau, 1634 assertion**, ± 5 menit (sesudah v3 + noindex halaman publik, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -109,9 +109,9 @@ karena test tidak bisa membuktikannya:
 Pemeriksaan di peramban belum dilakukan Claude: ekstensi Chrome tidak merespons
 pada 2026-09-14.
 
-Keputusan yang masih milik pemilik sistem: `/ballroom` menambah satu halaman
-publik yang dapat terindeks, berisi nama tamu, perusahaan, PIC, dan remark —
-sama dengan `/` (lihat "Sudah live" poin 2 di bawah).
+**Diputuskan Arnold 2026-09-14: halaman publik tidak diindeks mesin pencari.**
+`/` dan `/ballroom` kini ber-`noindex` lewat layout publik; keduanya tetap bisa
+dibuka lewat tautan. Lihat aturan #10 `CLAUDE.md`.
 
 **Koreksi rencana sebelum Task 25 dimulai (2026-09-14).** Versi pertama migrasi
 data jeda melempar kalau nama ballroom tidak ketemu, termasuk ketika tabel
@@ -149,10 +149,10 @@ karena keputusannya milik pemilik sistem, bukan teknis:
 
 1. `http://` belum dialihkan ke `https://`, dan cookie sesi belum bertanda
    `secure`.
-2. `robots.txt` mengizinkan kalender publik diindeks mesin pencari — lengkap
-   dengan nama tamu, perusahaan, PIC, dan remark (aturan #10 `CLAUDE.md`).
-   Pelonggaran kolom itu dulu diminta saat sistem masih di jaringan lokal.
-   Halaman `/ballroom` dari v3 akan menambah satu permukaan dengan data yang sama.
+2. ~~Kalender publik bisa diindeks mesin pencari~~ — **selesai 2026-09-14**:
+   `/` dan `/ballroom` ber-`noindex` atas keputusan Arnold. Isinya (nama tamu,
+   perusahaan, PIC, remark) tetap terbaca siapa pun yang punya tautannya;
+   menarik kolom tertentu tetap lewat `KOLOM_PUBLIK` (aturan #10 `CLAUDE.md`).
 3. Sebelas akun staf masih bersandi sama; selama itu `activity_log` bisa
    menunjuk orang yang keliru. Sandi awal `Umara2026!` kini ada di repositori,
    jadi server wajib mengisi `INITIAL_USER_PASSWORD` sebelum seeder pertama.

@@ -629,10 +629,12 @@ lalu perbarui secret `APP_URL` di GitHub (dipakai smoke test), dan jalankan
 > menampilkan nama tamu, perusahaan, PIC, dan remark reservasi tanpa perlu login
 > — keputusan yang diambil sadar pada 2026-08-22 (aturan #10 CLAUDE.md). Selama
 > di jaringan lokal, itu hanya terbaca orang kantor. Begitu domain publik aktif,
-> semuanya terbaca siapa saja di internet dan bisa terindeks mesin pencari,
-> sedangkan remark di sistem ini terbiasa memuat keterangan pembayaran.
-> Pertimbangkan ulang di titik itu: menariknya kembali cukup dengan menghapus
-> kolomnya dari `select()` di `PublicCalendarController`.
+> semuanya terbaca siapa saja di internet, sedangkan remark di sistem ini
+> terbiasa memuat keterangan pembayaran. Sejak 2026-09-14 halaman publik
+> ber-`noindex`, jadi tidak masuk hasil pencarian — tapi tetap terbaca siapa pun
+> yang punya tautannya. Menarik kolom tertentu cukup dengan menghapusnya dari
+> `PublicCalendarController::KOLOM_PUBLIK`, yang berlaku untuk `/` dan
+> `/ballroom` sekaligus.
 ---
 
 ## 9. Queue worker
