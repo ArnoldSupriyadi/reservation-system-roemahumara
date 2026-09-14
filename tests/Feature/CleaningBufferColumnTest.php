@@ -48,6 +48,42 @@ class CleaningBufferColumnTest extends TestCase
         }
     }
 
+    /**
+     * Menjalankan ulang seeder tidak boleh mengembalikan jeda yang sudah
+     * diubah lewat /cms/areas ke nilai bawaan — diam-diam, tanpa tanda.
+     * Sikap yang sama dengan AreaPhotoSeeder terhadap foto unggahan staf.
+     */
+    public function test_running_the_seeder_again_keeps_a_buffer_changed_in_the_panel(): void
+    {
+        $this->seed(MasterSeeder::class);
+
+        $ballroom = Area::where('name', 'BALLROOM 1')->sole();
+        $ballroom->cleaning_buffer_minutes = 90;
+        $ballroom->save();
+
+        $this->seed(MasterSeeder::class);
+
+        $this->assertSame(90, $ballroom->fresh()->cleaning_buffer_minutes);
+    }
+
+    /**
+     * Nol adalah keputusan yang tercatat ("jedanya memang tidak ada"), bukan
+     * kekosongan — jadi seeder juga tidak menyentuhnya. Itu sebabnya kolom
+     * ini membedakan 0 dari NULL sejak awal.
+     */
+    public function test_running_the_seeder_again_keeps_a_deliberate_zero(): void
+    {
+        $this->seed(MasterSeeder::class);
+
+        $ballroom = Area::where('name', 'GRAND BALLROOM')->sole();
+        $ballroom->cleaning_buffer_minutes = 0;
+        $ballroom->save();
+
+        $this->seed(MasterSeeder::class);
+
+        $this->assertSame(0, $ballroom->fresh()->cleaning_buffer_minutes);
+    }
+
     public function test_the_value_is_an_integer_not_a_string(): void
     {
         $area = Area::create(['name' => 'UJI', 'cleaning_buffer_minutes' => 90]);

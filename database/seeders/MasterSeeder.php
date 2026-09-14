@@ -69,7 +69,13 @@ class MasterSeeder extends Seeder
     }
 
     /**
-     * Mengisi jeda bersih-bersih dari JEDA.
+     * Mengisi jeda bersih-bersih dari JEDA — hanya yang masih kosong.
+     *
+     * Nilai yang sudah ada TIDAK ditimpa, sikap yang sama dengan AreaPhotoSeeder:
+     * jeda yang diubah lewat /cms/areas (misalnya jadi 90) akan diam-diam kembali
+     * ke bawaan setiap kali seeder dijalankan ulang. Nol juga tidak disentuh —
+     * nol adalah keputusan tercatat "jedanya memang tidak ada", dan justru untuk
+     * itulah kolom ini membedakan 0 dari NULL.
      *
      * Nama yang tidak ketemu MELEMPAR, sama seperti linkOverlappingAreas():
      * dilewati diam-diam berarti aturan jedanya tidak pernah hidup sementara
@@ -91,6 +97,11 @@ class MasterSeeder extends Seeder
 
         foreach (self::JEDA as $nama => $menit) {
             $area = $terdaftar[$nama];
+
+            if ($area->cleaning_buffer_minutes !== null) {
+                continue;
+            }
+
             $area->cleaning_buffer_minutes = $menit;
             $area->save();
         }

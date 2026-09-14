@@ -619,6 +619,12 @@ memperbarui berkas ini akan membuat test berbunyi.
     tabel `areas` yang kosong tapi **melempar** kalau tabelnya berisi dan nama
     ballroomnya tidak ketemu — pelajaran yang sama dengan `MasterSeeder::MELIPUTI`.
 
+    `MasterSeeder::JEDA` **hanya mengisi yang masih kosong** — sikap yang sama
+    dengan `AreaPhotoSeeder`, supaya jeda yang diubah lewat panel tidak diam-diam
+    kembali ke 60 setiap kali seeder dijalankan ulang. Akibatnya **0 dan kosong
+    tidak sama**: mematikan jeda sebuah ballroom harus diisi **0**, bukan
+    dikosongkan — kolom kosong akan diisi 60 lagi oleh seeder berikutnya.
+
     **Diperiksa `CleaningBufferChecker`, TERPISAH dari `ConflictChecker`.** Jangan
     menyatukannya, misalnya dengan melebarkan jendela di `ConflictChecker`: itu
     mengubah aturan #12 untuk SEMUA area diam-diam, dan peringatan "Area bentrok"

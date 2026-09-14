@@ -69,14 +69,16 @@ class AreaResource extends Resource
                 ->maxSize(8192)
                 ->helperText('Muncul di form reservasi sebagai panduan staf. Tidak pernah tampil di kalender publik.'),
 
-            // Kosong berarti area ini tidak tunduk aturan jeda — bukan nol.
+            // Kosong berarti area ini tidak tunduk aturan jeda; 0 berarti jedanya
+            // sengaja dimatikan. Untuk ballroom bedanya nyata: MasterSeeder mengisi
+            // ulang yang kosong dengan 60, tapi tidak menyentuh 0 (aturan #20).
             TextInput::make('cleaning_buffer_minutes')
                 ->label('Jeda bersih-bersih (menit)')
                 ->numeric()
                 ->minValue(0)
                 ->maxValue(600)
-                ->placeholder('kosongkan kalau area ini tidak perlu jeda')
-                ->helperText('Jarak wajib antara dua acara di area ini. Diisi 60 untuk ballroom.'),
+                ->placeholder('kosong = area ini tanpa aturan jeda')
+                ->helperText('Jarak wajib antara dua acara di area ini. Ballroom 60 menit. Untuk mematikan jeda, isi 0 — jangan dikosongkan.'),
 
             Toggle::make('is_active')
                 ->label('Aktif')

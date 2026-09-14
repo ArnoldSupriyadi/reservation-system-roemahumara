@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **496 hijau, 1514 assertion**, ± 5 menit (sesudah Task 28, 2026-09-14) |
+| Test | **498 hijau, 1516 assertion**, ± 5 menit (sesudah Task 28 + seeder jeda, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -73,6 +73,14 @@ Diminta pemilik sistem 2026-09-11. Dua bagian:
 
 Task 25–28 berguna sendiri tanpa 29–31. Kalau berhenti di tengah, berhenti
 sesudah Task 28.
+
+**Keputusan 2026-09-14 (Arnold): `MasterSeeder` tidak menimpa jeda yang sudah
+ada**, mengikuti sikap `AreaPhotoSeeder`. Konsekuensinya, mematikan jeda sebuah
+ballroom diisi **0**, bukan dikosongkan — kolom kosong diisi 60 lagi oleh seeder
+berikutnya. Dicatat di aturan #20 `CLAUDE.md` dan di teks bantuan form area.
+
+Migrasi 2026-09-11 sudah dijalankan manual di database dev (2026-09-14). Push ke
+GitHub dan deploy dikerjakan Arnold sendiri.
 
 | Task | Isi | Status |
 |---|---|---|
