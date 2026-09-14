@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use App\Models\Reservation;
+use App\Support\CleaningBufferViolation;
 use Exception;
 use Illuminate\Support\Collection;
 
@@ -73,6 +74,39 @@ class InvalidReservationException extends Exception
                     ->join(', ')
             ),
             $conflicts
+        );
+    }
+
+    /**
+     * Menyebut penghalangnya dan jam yang boleh — bukan sekadar menolak.
+     *
+     * Nomor reservasi dan nama tamu supaya staf bisa langsung menelusurinya;
+     * jam paling awal (atau paling lambat) supaya tidak menebak-nebak sambil
+     * mencoba satu per satu.
+     *
+     * @param  Collection<int, CleaningBufferViolation>  $violations
+     */
+    public static function cleaningBufferViolated(Collection $violations): self
+    {
+        return new self(
+            $violations
+                ->map(function (CleaningBufferViolation $v): string {
+                    $batas = $v->earliestStart !== null
+                        ? sprintf('paling awal mulai %s', $v->earliestStart)
+                        : sprintf('paling lambat selesai %s', $v->latestEnd);
+
+                    return sprintf(
+                        '%s dipakai %s–%s (%s, %s). Jeda bersih-bersih %d menit — %s.',
+                        $v->blocker->area?->name ?? 'Area',
+                        (string) $v->blocker->start_time,
+                        $v->blocker->end_time !== null ? (string) $v->blocker->end_time : '(tanpa jam selesai)',
+                        $v->blocker->reservation_number,
+                        $v->blocker->guest_name,
+                        $v->bufferMinutes,
+                        $batas,
+                    );
+                })
+                ->implode(' ')
         );
     }
 

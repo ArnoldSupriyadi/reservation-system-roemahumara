@@ -41,7 +41,12 @@ class CleaningBufferChecker
 
         $area = Area::find($areaId);
 
-        if ($area === null) {
+        // Jam mulai yang tidak terbaca bukan urusan pemeriksa ini — menolaknya
+        // tugas validasi form (lihat Jam::dari()). Tanpa penjagaan ini,
+        // window() memanggil method pada null dan penyimpanan tumbang dengan
+        // error PHP alih-alih pesan. Berbeda dari ConflictChecker, pemeriksa
+        // ini berjalan pada SETIAP penyimpanan, bukan hanya saat Remark kosong.
+        if ($area === null || Jam::dari($startTime) === null) {
             return collect();
         }
 

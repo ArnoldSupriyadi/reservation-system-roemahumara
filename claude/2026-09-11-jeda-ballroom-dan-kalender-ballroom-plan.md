@@ -756,7 +756,7 @@ Sesuaikan pemanggilan konstruktornya dengan bentuk `Jam` yang sebenarnya ada di 
 - [ ] **Step 6: Jalankan test, pastikan hijau**
 
 Run: `php artisan test --filter=CleaningBufferCheckerTest`
-Expected: PASS (13 test)
+Expected: PASS (13 test; jadi 14 sesudah Task 27 menambah test jam mulai yang tidak terbaca)
 
 - [ ] **Step 8: Commit**
 
@@ -780,6 +780,8 @@ git commit -m "aturan jeda bersih-bersih: pemeriksa terpisah dari ConflictChecke
 - Produces: `InvalidReservationException::cleaningBufferViolated(Collection $violations): self`
 
 **Urutan pemanggilan itu penting.** Penjagaan ini harus berjalan **sebelum** baris `if (filled($state['remark'])) { return; }` di `guardRules()`. Di bawah baris itu, Remark yang terisi akan membuat seluruh sisa pemeriksaan dilewati — dan jeda ballroom justru tidak boleh bisa ditembus dengan mengisi Remark.
+
+**Koreksi saat pengerjaan (2026-09-14): duplikat persis harus menyingkir.** Versi Step 4 di bawah menaruh pemeriksaan jeda di atas pengecualian duplikat, sehingga kembaran persis di ballroom (tamu, tanggal, jam mulai sama) dilaporkan sebagai pelanggaran jeda, bukan `DuplicateReservationException`. Itu membalik alasan pengecualian duplikat di aturan #12. Yang terpasang: method `guardCleaningBuffer()` yang memanggil `findDuplicate()` lebih dulu lalu menyingkir, ditambah test `test_an_exact_duplicate_is_still_reported_as_a_duplicate` dan `test_moving_a_booking_too_close_is_refused_on_update`. `CleaningBufferChecker` juga diberi penjagaan jam mulai yang tidak terbaca (mengembalikan kosong, bukan tumbang), karena ia kini berjalan pada setiap penyimpanan — tidak seperti `ConflictChecker` yang hanya saat Remark kosong.
 
 - [ ] **Step 1: Tulis test yang gagal**
 
@@ -975,7 +977,7 @@ Di `app/Services/ReservationWriter.php`, di dalam `guardRules()`, **sesudah** `g
 - [ ] **Step 5: Jalankan test, pastikan hijau**
 
 Run: `php artisan test --filter=CleaningBufferWriterTest`
-Expected: PASS (5 test)
+Expected: PASS (7 test — lima di atas, ditambah duplikat dan update; lihat koreksi di awal task)
 
 Lalu seluruh suite: `php artisan test`. Bila `ReservationDemoSeederTest` ikut merah, berarti data contohnya melanggar jeda — betulkan jamnya di `ReservationDemoSeeder`, seperti yang sudah dilakukan 2026-08-25 untuk jam operasional.
 

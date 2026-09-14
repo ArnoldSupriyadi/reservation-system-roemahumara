@@ -158,6 +158,7 @@ class ReservationWriter
 
         $this->guardOperatingHours($state);
         $this->guardPaxRange($state);
+        $this->guardCleaningBuffer($state, $current);
 
         if (filled($state['remark'])) {
             return;
@@ -181,6 +182,39 @@ class ReservationWriter
 
         if ($conflicts->isNotEmpty()) {
             throw InvalidReservationException::unexplainedConflict($conflicts);
+        }
+    }
+
+    /**
+     * Jeda bersih-bersih di area yang menuntutnya — penolakan keras.
+     *
+     * WAJIB dipanggil di atas jalan pintas Remark di guardRules(). Di bawahnya,
+     * Remark yang terisi akan melewati pemeriksaan ini, padahal jeda ballroom
+     * justru tidak boleh bisa ditembus dengan menulis alasan.
+     *
+     * Duplikat persis menyingkir, sama seperti di pemeriksaan bentrok: kembaran
+     * persis juga terbaca melanggar jeda karena jamnya sama, dan pesan "sudah
+     * ada reservasi atas nama X" jauh lebih menolong daripada "jeda
+     * bersih-bersih".
+     *
+     * @param  array{area_id: mixed, reservation_date: string, start_time: string, end_time: mixed, guest_name: string}  $state
+     */
+    private function guardCleaningBuffer(array $state, ?Reservation $current): void
+    {
+        if ($this->findDuplicate($state, $current?->getKey()) !== null) {
+            return;
+        }
+
+        $pelanggaran = app(CleaningBufferChecker::class)->check(
+            $state['area_id'],
+            $state['reservation_date'],
+            $state['start_time'],
+            $state['end_time'],
+            $current?->getKey(),
+        );
+
+        if ($pelanggaran->isNotEmpty()) {
+            throw InvalidReservationException::cleaningBufferViolated($pelanggaran);
         }
     }
 

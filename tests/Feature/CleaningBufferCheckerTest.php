@@ -154,6 +154,25 @@ class CleaningBufferCheckerTest extends TestCase
         $this->assertNull($pelanggaran->earliestStart);
     }
 
+    /**
+     * Jam mulai yang tidak terbaca bukan urusan pemeriksa ini — itu tugas
+     * validasi form. Yang dijaga: pemeriksa tidak tumbang dengan error PHP,
+     * karena ia berjalan pada setiap penyimpanan lewat ReservationWriter.
+     */
+    public function test_an_unreadable_start_time_is_left_to_validation(): void
+    {
+        $this->booking('BALLROOM 1', '10:00', '13:00');
+
+        $hasil = app(CleaningBufferChecker::class)->check(
+            $this->area('BALLROOM 1')->id,
+            '2026-09-11',
+            '',
+            null,
+        );
+
+        $this->assertTrue($hasil->isEmpty());
+    }
+
     public function test_the_reservation_being_edited_is_ignored(): void
     {
         $booking = $this->booking('BALLROOM 1', '10:00', '13:00');

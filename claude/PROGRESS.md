@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **482 hijau, 1471 assertion**, ± 5 menit (sesudah Task 26, 2026-09-14) |
+| Test | **490 hijau, 1481 assertion**, ± 5 menit (sesudah Task 27, 2026-09-14) |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -78,8 +78,8 @@ sesudah Task 28.
 |---|---|---|
 | 25 | Kolom `areas.cleaning_buffer_minutes`, migrasi data, `MasterSeeder`, form area | **selesai** 2026-09-14 |
 | 26 | `CleaningBufferChecker` | **selesai** 2026-09-14 |
-| 27 | Penegakan di `ReservationWriter` | berikutnya |
-| 28 | Penegakan di form lewat trait bersama | belum |
+| 27 | Penegakan di `ReservationWriter` | **selesai** 2026-09-14 |
+| 28 | Penegakan di form lewat trait bersama | berikutnya |
 | 29 | `BallroomTimeline` | belum |
 | 30 | Penggambar Blade + halaman CMS | belum |
 | 31 | Halaman publik `/ballroom` | belum |
