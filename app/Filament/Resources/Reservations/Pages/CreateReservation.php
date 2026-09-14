@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Reservations\Pages;
 use App\Enums\ReservationStatus;
 use App\Exceptions\DuplicateReservationException;
 use App\Filament\Resources\Reservations\Concerns\ChecksAreaConflicts;
+use App\Filament\Resources\Reservations\Concerns\ChecksCleaningBuffer;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Reservation;
 use App\Services\ReservationWriter;
@@ -17,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 class CreateReservation extends CreateRecord
 {
     use ChecksAreaConflicts;
+    use ChecksCleaningBuffer;
 
     protected static string $resource = ReservationResource::class;
 
@@ -28,6 +30,8 @@ class CreateReservation extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         $this->guardConfirmedStatus($data);
+        // Aturan keras dulu (aturan #20), baru aturan lunak (aturan #12).
+        $this->requireCleaningBuffer($data);
         $this->requireRemarkWhenAreaConflicts($data);
 
         $key = $data['idempotency_key'] ?? (string) Str::uuid();

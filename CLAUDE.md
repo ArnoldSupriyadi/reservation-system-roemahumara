@@ -421,6 +421,15 @@ memperbarui berkas ini akan membuat test berbunyi.
     Penjaga ini memanggil `ReservationWriter::findDuplicate()` lalu menyingkir —
     jangan menyalin ulang logika dedupe-nya ke tempat ketiga.
 
+    **Ketiga ballroom kini di luar jangkauan aturan lunak ini (2026-09-14).** Di
+    area yang punya `cleaning_buffer_minutes`, tumpang tindih adalah jarak
+    negatif dan ditolak keras oleh aturan #20 — mengisi Remark tidak lagi
+    meloloskannya. Diminta eksplisit pemilik sistem. Harganya disadari: jalan
+    pintas yang tersisa adalah **memendekkan jam selesai** (menulis 10:00–12:00
+    untuk acara yang sebenarnya sampai 13:00), dan sistem tidak bisa mencegahnya.
+    Kalau jam selesai ballroom mulai terlihat tidak jujur, inilah sebabnya —
+    pertimbangkan kembali "tolak kecuali Remark diisi" untuk ballroom.
+
 13. **Selesai create atau edit, kembali ke index.** Disetel sekali di
     `CmsPanelProvider` lewat `->resourceCreatePageRedirect('index')` dan
     `->resourceEditPageRedirect('index')`, sehingga berlaku untuk semua resource
@@ -594,6 +603,45 @@ memperbarui berkas ini akan membuat test berbunyi.
     'status'" saat menyimpan. Pakai `DB::statement()`, bukan `$table->enum()->change()`
     — doctrine/dbal tidak mengenali ENUM dan diam-diam mengubahnya jadi VARCHAR.
     Status saat ini: `tentative`, `confirmed`, `cancelled`, plus NULL (belum ditentukan).
+
+20. **Jeda bersih-bersih ballroom ditolak keras, bukan diperingatkan.** Dua
+    reservasi di area yang saling beririsan (lewat `Area::occupiedAreaIds()`,
+    jadi GRAND BALLROOM ikut BALLROOM 1 dan 2) pada tanggal yang sama harus
+    berjarak paling sedikit jeda wajib — nilai terbesar `cleaning_buffer_minutes`
+    di antara kedua area. Tepat 60 menit boleh, 59 tidak; tumpang tindih
+    termasuk. Reservasi `cancelled` dilewati (aturan #9).
+
+    **Sumber kebenarannya kolom `areas.cleaning_buffer_minutes`, bukan daftar nama
+    di kode.** Kosong berarti area itu tidak tunduk aturan ini; bawaannya 60 untuk
+    BALLROOM 1, BALLROOM 2, GRAND BALLROOM, bisa diubah di `/cms/areas` tanpa
+    deploy. Server yang sudah hidup mendapat nilainya dari migrasi
+    `2026_09_11_000002` (deploy tidak menjalankan seeder); migrasi itu melewati
+    tabel `areas` yang kosong tapi **melempar** kalau tabelnya berisi dan nama
+    ballroomnya tidak ketemu — pelajaran yang sama dengan `MasterSeeder::MELIPUTI`.
+
+    **Diperiksa `CleaningBufferChecker`, TERPISAH dari `ConflictChecker`.** Jangan
+    menyatukannya, misalnya dengan melebarkan jendela di `ConflictChecker`: itu
+    mengubah aturan #12 untuk SEMUA area diam-diam, dan peringatan "Area bentrok"
+    mulai muncul untuk reservasi yang tidak tumpang tindih sama sekali.
+
+    **Dua lapis, tanpa lapis database:** `ReservationWriter::guardCleaningBuffer()`
+    (melempar `InvalidReservationException`, berlaku untuk seeder dan tinker), dan
+    trait `Concerns\ChecksCleaningBuffer` di form (error di kolom Jam mulai). Di
+    writer ia **wajib di atas jalan pintas Remark**; di form ia **wajib dipanggil
+    sebelum** `requireRemarkWhenAreaConflicts()`, supaya staf tidak disuruh menulis
+    Remark yang tidak akan pernah meloloskannya. **Jangan menyalin trait-nya ke
+    masing-masing halaman** — sama seperti `ChecksAreaConflicts`.
+
+    Kedua lapis **menyingkir untuk duplikat persis** lewat
+    `ReservationWriter::findDuplicate()`, supaya kembaran di ballroom tetap berbunyi
+    "sudah ada reservasi atas nama X", bukan "jeda bersih-bersih". Kalimat pesannya
+    dirakit sekali di `InvalidReservationException::cleaningBufferViolated()` dan
+    dipakai ulang oleh form — jangan menulis ulang kalimatnya.
+
+    Pesannya menyebut penghalang (area, jam, nomor, nama tamu) dan **jam yang
+    boleh** — mulai paling awal, atau selesai paling lambat kalau penghalangnya
+    datang sesudah. Data lama yang melanggar tidak diusik: aturan ini berlaku
+    saat menyimpan, bukan saat membaca (sikap yang sama dengan aturan #18).
 
 ## API Filament v5 — jangan pakai pola v3
 

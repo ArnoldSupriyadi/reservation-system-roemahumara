@@ -1203,7 +1203,15 @@ Di `CreateReservation.php` dan `EditReservation.php`, tambahkan `use ChecksClean
 - [ ] **Step 5: Jalankan test, pastikan hijau**
 
 Run: `php artisan test --filter=CleaningBufferFormTest`
-Expected: PASS (3 test)
+Expected: PASS (6 test)
+
+**Koreksi saat pengerjaan (2026-09-14).** Yang terpasang berbeda dari Step 3–4 di atas dalam empat hal:
+1. Trait **menyingkir untuk duplikat persis** lewat `findDuplicate()`, sama seperti `ChecksAreaConflicts` — kalau tidak, kembaran di ballroom mendapat error Jam mulai alih-alih pesan duplikat di Nama tamu.
+2. `requireCleaningBuffer()` dipanggil **sebelum** `requireRemarkWhenAreaConflicts()`, bukan sekadar "di sebelahnya". Tumpang tindih di ballroom melanggar keduanya; kalau pesan "tulis alasannya di Remark" muncul duluan, staf menulis alasan lalu tetap ditolak.
+3. Kalimat pesannya diambil dari `InvalidReservationException::cleaningBufferViolated()`, bukan dirakit ulang di trait — dua salinan kalimat yang sama berangsur berbeda.
+4. Test Edit mengubah `end_time` bersama `start_time` (13:30–15:30). Versi rencana menyisakan 13:30–13:00, yang bisa merah karena alasan lain.
+
+Ditambah tiga test: pesan menyebut penghalang dan jam yang boleh, tumpang tindih ballroom meminta jam baru bukan Remark, dan duplikat tetap berbunyi duplikat.
 
 - [ ] **Step 6: Aturan #20 di CLAUDE.md**
 

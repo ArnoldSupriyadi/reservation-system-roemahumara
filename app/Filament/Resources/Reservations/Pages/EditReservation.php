@@ -6,6 +6,7 @@ use App\Enums\ReservationStatus;
 use App\Exceptions\DuplicateReservationException;
 use App\Exceptions\StaleReservationException;
 use App\Filament\Resources\Reservations\Concerns\ChecksAreaConflicts;
+use App\Filament\Resources\Reservations\Concerns\ChecksCleaningBuffer;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Services\ReservationWriter;
 use App\Support\ReservationInput;
@@ -18,6 +19,7 @@ use Illuminate\Validation\ValidationException;
 class EditReservation extends EditRecord
 {
     use ChecksAreaConflicts;
+    use ChecksCleaningBuffer;
 
     protected static string $resource = ReservationResource::class;
 
@@ -64,6 +66,8 @@ class EditReservation extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         $this->guardConfirmedStatus($record, $data);
+        // Aturan keras dulu (aturan #20), baru aturan lunak (aturan #12).
+        $this->requireCleaningBuffer($data, $record->getKey());
         $this->requireRemarkWhenAreaConflicts($data, $record->getKey());
 
         unset($data['idempotency_key']);
