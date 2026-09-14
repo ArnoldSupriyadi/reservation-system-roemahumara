@@ -110,6 +110,9 @@ class CmsPanelProvider extends PanelProvider
             // Sorotan baris pada tabel widget dashboard. Terpisah dari view di
             // atas supaya masing-masing tetap menjelaskan satu hal saja.
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.dashboard-hover'))
+            // Latar langkah wizard yang aktif di form reservasi. Terpisah dari
+            // view lain supaya masing-masing tetap menjelaskan satu hal saja.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.wizard-steps'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

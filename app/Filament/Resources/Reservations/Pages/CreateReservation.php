@@ -6,13 +6,17 @@ use App\Enums\ReservationStatus;
 use App\Exceptions\DuplicateReservationException;
 use App\Filament\Resources\Reservations\Concerns\ChecksAreaConflicts;
 use App\Filament\Resources\Reservations\Concerns\ChecksCleaningBuffer;
+use App\Filament\Resources\Reservations\Concerns\HasVisibleCancelAction;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Filament\Resources\Reservations\Schemas\ReservationForm;
 use App\Models\Reservation;
 use App\Services\ReservationWriter;
 use App\Support\ReservationInput;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -22,9 +26,32 @@ class CreateReservation extends CreateRecord
 {
     use ChecksAreaConflicts;
     use ChecksCleaningBuffer;
-    use HasWizard;
+    use HasVisibleCancelAction;
+    // Dialiaskan: getWizardComponent() milik trait, jadi parent:: tidak bisa
+    // menjangkaunya. Versi bawaannya dipanggil lewat wizardBawaan().
+    use HasWizard {
+        getWizardComponent as protected wizardBawaan;
+    }
 
     protected static string $resource = ReservationResource::class;
+
+    /**
+     * Tombol "Sebelumnya" terlihat sebagai tombol: amber bergaris tepi.
+     *
+     * Bawaan Filament abu-abu tanpa garis tepi, dan di samping "Berikutnya" yang
+     * amber penuh ia tidak terbaca sebagai tombol. Warna yang sama dengan
+     * "Berikutnya" (bergaris, bukan penuh) membuat keduanya terbaca sebagai
+     * pasangan navigasi, dibedakan dari Batal yang merah.
+     */
+    public function getWizardComponent(): Component
+    {
+        /** @var Wizard $wizard */
+        $wizard = $this->wizardBawaan();
+
+        return $wizard->previousAction(fn (Action $action): Action => $action
+            ->color('primary')
+            ->outlined());
+    }
 
     /**
      * Tiga langkah berurutan (tidak skippable): melompat ke langkah 3 lalu Simpan

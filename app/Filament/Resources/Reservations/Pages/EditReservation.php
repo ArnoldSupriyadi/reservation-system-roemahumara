@@ -7,6 +7,7 @@ use App\Exceptions\DuplicateReservationException;
 use App\Exceptions\StaleReservationException;
 use App\Filament\Resources\Reservations\Concerns\ChecksAreaConflicts;
 use App\Filament\Resources\Reservations\Concerns\ChecksCleaningBuffer;
+use App\Filament\Resources\Reservations\Concerns\HasVisibleCancelAction;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Services\ReservationWriter;
 use App\Support\ReservationInput;
@@ -20,6 +21,7 @@ class EditReservation extends EditRecord
 {
     use ChecksAreaConflicts;
     use ChecksCleaningBuffer;
+    use HasVisibleCancelAction;
 
     protected static string $resource = ReservationResource::class;
 
