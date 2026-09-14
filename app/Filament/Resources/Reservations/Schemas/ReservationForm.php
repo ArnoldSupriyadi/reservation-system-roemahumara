@@ -168,6 +168,18 @@ class ReservationForm
             TextInput::make('start_time')
                 ->label('Jam mulai')
                 ->required()
+                /*
+                 * Pesan jeda bersih-bersih tampil sebagai daftar, satu butir per
+                 * acara penghalang, dengan bagian penting ditebalkan.
+                 *
+                 * HTML diizinkan HANYA karena setiap pesan di kolom ini aman:
+                 * CleaningBufferViolation::html() meng-escape nama tamu dan semua
+                 * nilainya, dan pesan aturan jam di bawah hanya berisi jam yang
+                 * sudah dinormalkan. Menambah pesan yang memuat isian pengguna ke
+                 * kolom ini wajib di-escape juga.
+                 */
+                ->allowHtmlValidationMessages()
+                ->showAllValidationMessages()
                 ->maxLength(20)
                 ->placeholder('11.00')
                 /*

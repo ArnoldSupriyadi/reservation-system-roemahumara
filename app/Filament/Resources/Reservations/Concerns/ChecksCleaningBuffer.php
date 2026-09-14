@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Reservations\Concerns;
 
-use App\Exceptions\InvalidReservationException;
 use App\Services\CleaningBufferChecker;
+use App\Support\CleaningBufferViolation;
 use App\Services\ReservationWriter;
 use Illuminate\Validation\ValidationException;
 
@@ -20,8 +20,9 @@ use Illuminate\Validation\ValidationException;
  * ditambahkan di sini adalah error yang menempel pada kolom Jam mulai, sehingga
  * staf melihat penyebabnya di tempat yang harus ia betulkan.
  *
- * Kalimat pesannya diambil dari InvalidReservationException, bukan dirakit
- * ulang di sini — dua salinan kalimat yang sama berangsur berbeda.
+ * Kalimat pesannya dari CleaningBufferViolation::html(), bukan dirakit ulang di
+ * sini — writer memakai teks() dari potongan data yang sama, sehingga kedua
+ * kalimat tidak berangsur berbeda.
  */
 trait ChecksCleaningBuffer
 {
@@ -52,8 +53,14 @@ trait ChecksCleaningBuffer
             return;
         }
 
+        // Satu pesan per acara penghalang — Filament merendernya sebagai daftar
+        // (showAllValidationMessages di kolom Jam mulai), bukan satu paragraf
+        // panjang. HTML-nya dari CleaningBufferViolation::html(), yang sudah
+        // meng-escape setiap nilai.
         throw ValidationException::withMessages([
-            'data.start_time' => InvalidReservationException::cleaningBufferViolated($pelanggaran)->getMessage(),
+            'data.start_time' => $pelanggaran
+                ->map(fn (CleaningBufferViolation $v): string => $v->html()->toHtml())
+                ->all(),
         ]);
     }
 }

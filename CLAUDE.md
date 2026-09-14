@@ -736,8 +736,14 @@ memperbarui berkas ini akan membuat test berbunyi.
     Kedua lapis **menyingkir untuk duplikat persis** lewat
     `ReservationWriter::findDuplicate()`, supaya kembaran di ballroom tetap berbunyi
     "sudah ada reservasi atas nama X", bukan "jeda bersih-bersih". Kalimat pesannya
-    dirakit sekali di `InvalidReservationException::cleaningBufferViolated()` dan
-    dipakai ulang oleh form — jangan menulis ulang kalimatnya.
+    dirakit sekali di `CleaningBufferViolation` dari satu potongan data: `teks()`
+    untuk writer (teks biasa), `html()` untuk form — jangan menulis ulang kalimatnya.
+
+    **Di form, satu butir per acara penghalang** (2026-09-14): kolom Jam mulai
+    memakai `allowHtmlValidationMessages()` dan `showAllValidationMessages()`, dan
+    area, jam terpakai, serta jam yang boleh ditebalkan. Karena HTML diizinkan,
+    **setiap nilai di-escape** sebelum dibungkus tag — nama tamu adalah isian
+    pengguna. Pesan baru yang ditambahkan ke kolom itu wajib di-escape juga.
 
     Pesannya menyebut penghalang (area, jam, nomor, nama tamu) dan **jam yang
     boleh** — mulai paling awal, atau selesai paling lambat kalau penghalangnya

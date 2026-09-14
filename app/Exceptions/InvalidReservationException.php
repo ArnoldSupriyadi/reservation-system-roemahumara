@@ -88,24 +88,11 @@ class InvalidReservationException extends Exception
      */
     public static function cleaningBufferViolated(Collection $violations): self
     {
+        // Kalimatnya dirakit CleaningBufferViolation::teks() — sumber yang sama
+        // dengan versi HTML di form, supaya keduanya tidak berangsur berbeda.
         return new self(
             $violations
-                ->map(function (CleaningBufferViolation $v): string {
-                    $batas = $v->earliestStart !== null
-                        ? sprintf('paling awal mulai %s', $v->earliestStart)
-                        : sprintf('paling lambat selesai %s', $v->latestEnd);
-
-                    return sprintf(
-                        '%s dipakai %s–%s (%s, %s). Jeda bersih-bersih %d menit — %s.',
-                        $v->blocker->area?->name ?? 'Area',
-                        (string) $v->blocker->start_time,
-                        $v->blocker->end_time !== null ? (string) $v->blocker->end_time : '(tanpa jam selesai)',
-                        $v->blocker->reservation_number,
-                        $v->blocker->guest_name,
-                        $v->bufferMinutes,
-                        $batas,
-                    );
-                })
+                ->map(fn (CleaningBufferViolation $v): string => $v->teks())
                 ->implode(' ')
         );
     }
