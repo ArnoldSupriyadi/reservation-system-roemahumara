@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Reservations\Schemas;
 
 use App\Enums\Ability;
+use App\Enums\AreaCategory;
 use App\Enums\ReservationStatus;
 use App\Models\Area;
 use App\Models\EventType;
@@ -20,8 +21,10 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -104,6 +107,36 @@ class ReservationForm
                         ->options(fn () => EventType::query()->active()->orderBy('id')->pluck('name', 'id'))
                         ->helperText('Opsional'),
 
+                    /*
+                     * Penyaring, bukan isian. Kategori reservasi TIDAK disimpan —
+                     * ia selalu dibaca dari areanya (aturan #21) — jadi field ini
+                     * dehydrated(false). Awalnya kosong, bukan Restaurant: bawaan
+                     * Restaurant membuat reservasi ballroom yang tergesa-gesa lebih
+                     * mudah salah area.
+                     */
+                    ToggleButtons::make('kategori')
+                        ->label('Kategori')
+                        ->options(AreaCategory::class)
+                        ->inline()
+                        ->live()
+                        ->dehydrated(false)
+                        ->afterStateHydrated(function (ToggleButtons $component, ?Reservation $record): void {
+                            $component->state($record?->area?->category?->value);
+                        })
+                        // Area yang sudah dipilih tapi bukan kategori baru dikosongkan;
+                        // tanpa itu BALLROOM 1 tetap terpilih di bawah Restaurant.
+                        // $state berupa enum AreaCategory, bukan string: Filament
+                        // meng-cast state field yang opsinya enum. Semua perbandingan
+                        // lewat nilaiKategori(), supaya enum tidak dibandingkan dengan
+                        // string dan diam-diam selalu dianggap berbeda.
+                        ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
+                            $area = self::cariArea($get('area_id'));
+
+                            if ($area !== null && $area->category?->value !== self::nilaiKategori($state)) {
+                                $set('area_id', null);
+                            }
+                        }),
+
                     // Wajib. Area yang kosong membuat ConflictChecker melewati
                     // baris ini sepenuhnya, sehingga kewajiban menjelaskan bentrok
                     // di Remark bisa dihindari hanya dengan tidak mengisi area.
@@ -111,11 +144,27 @@ class ReservationForm
                     // ->live() ada demi pratinjau foto di bawahnya: tanpa itu
                     // fotonya baru berganti setelah form dikirim, yang berarti
                     // tidak pernah berguna sebagai panduan saat memilih.
+                    //
+                    // Terkunci sampai kategori dipilih. PERHATIKAN: field disabled
+                    // tidak ikut disimpan Filament. afterStateUpdated di bawah mengisi
+                    // kategori dari area, sehingga isian lewat kode (test, dan apa pun
+                    // yang mengisi area_id langsung) tidak kehilangan areanya.
                     Select::make('area_id')
                         ->label('Area')
                         ->required()
                         ->live()
-                        ->options(fn () => Area::query()->active()->orderBy('id')->pluck('name', 'id')),
+                        ->disabled(fn (Get $get): bool => blank($get('kategori')))
+                        ->hint(fn (Get $get): ?string => blank($get('kategori')) ? 'Pilih kategori dulu' : null)
+                        ->options(fn (Get $get): array => blank($get('kategori'))
+                            ? []
+                            : Area::query()->active()->inCategory(self::nilaiKategori($get('kategori')))->orderBy('id')->pluck('name', 'id')->all())
+                        ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
+                            $kategori = self::cariArea($state)?->category?->value;
+
+                            if ($kategori !== null && self::nilaiKategori($get('kategori')) !== $kategori) {
+                                $set('kategori', $kategori);
+                            }
+                        }),
 
                     /*
                      * Panduan visual, bukan isian.
@@ -561,5 +610,31 @@ class ReservationForm
         }
 
         return Area::find($areaId)?->photoUrl();
+    }
+
+    /**
+     * Area dari id state form. Livewire mengirim id sebagai string, dan
+     * kosongnya bisa null maupun ''.
+     */
+    private static function cariArea(mixed $areaId): ?Area
+    {
+        return blank($areaId) ? null : Area::find($areaId);
+    }
+
+    /**
+     * Nilai kategori sebagai string, dari state form.
+     *
+     * State field Kategori bisa berupa enum AreaCategory (Filament meng-cast
+     * field yang opsinya enum) maupun string (nilai yang baru di-set). Tanpa
+     * penyamaan ini, perbandingan enum dengan string selalu berbeda — area yang
+     * cocok ikut dikosongkan, atau kategori ditimpa berulang kali.
+     */
+    private static function nilaiKategori(mixed $state): ?string
+    {
+        if ($state instanceof AreaCategory) {
+            return $state->value;
+        }
+
+        return blank($state) ? null : (string) $state;
     }
 }

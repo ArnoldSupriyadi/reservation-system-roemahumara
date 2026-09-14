@@ -94,7 +94,9 @@ class MasterCrudTest extends TestCase
         $active = Area::create(['name' => 'VIP 1', 'category' => 'restaurant']);
         $inactive = Area::create(['name' => 'GUDANG', 'category' => 'restaurant', 'is_active' => false]);
 
+        // Kategori dipilih dulu: daftar Area kosong sampai ada kategori (aturan #21).
         Livewire::test(CreateReservation::class)
+            ->fillForm(['kategori' => 'restaurant'])
             ->assertFormFieldExists('area_id', function ($field) use ($active, $inactive) {
                 $options = $field->getOptions();
 

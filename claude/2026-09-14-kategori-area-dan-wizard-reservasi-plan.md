@@ -1971,7 +1971,9 @@ git commit -m "kalender publik: saringan kategori dan label di panel detail"
 
 **Angka "Expected: PASS, N"** dihitung dari 541 ditambah test baru tiap task. Kalau berbeda, cari dulu sebabnya — jangan disesuaikan angkanya begitu saja.
 
-**Kalau Step 4 Task 33 memakai jalan cadangan** (menambah `kategori` ke data form test lama), catat di sini beserta daftar berkasnya, supaya task berikutnya tahu test form mana yang sudah membawa kategori.
+**Jalan cadangan Task 33 Step 4 TIDAK dipakai (2026-09-14).** Filament v5 `HasState::isDehydrated()` tidak memeriksa `disabled`, sehingga `area_id` tetap tersimpan meski kolomnya terkunci, dan 148 test form lama tetap hijau tanpa diubah. Satu-satunya test lama yang disesuaikan: `MasterCrudTest::test_a_deactivated_master_disappears_from_the_reservation_form` — ia memeriksa opsi Area, yang kini kosong sampai kategori dipilih, jadi ia memilih `kategori` dulu.
+
+**State field Kategori adalah ENUM, bukan string.** Filament meng-cast state field yang opsinya enum (`->options(AreaCategory::class)`): closure `afterStateUpdated` menerima `AreaCategory`, dan `assertFormSet()` membandingkan `getState()` yang juga enum. Karena itu closure-nya bertipe `mixed`, semua perbandingan lewat `ReservationForm::nilaiKategori()`, dan test menulis `assertFormSet(['kategori' => AreaCategory::Ballroom])`, bukan `'ballroom'`. Task 34 (ringkasan, pemeriksaan per langkah) membaca `kategori` dari state yang sama — jangan membandingkannya dengan string telanjang.
 
 **Wizard tidak bisa dibuktikan test sepenuhnya.** Letak pesan error di layar dan perpindahan langkah di peramban wajib diperiksa dengan mata (Task 34 Step 9).
 
