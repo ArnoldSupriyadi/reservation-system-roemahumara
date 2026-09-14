@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reservations\Tables;
 
+use App\Enums\AreaCategory;
 use App\Enums\ReservationStatus;
 use App\Models\Area;
 use App\Models\EventType;
@@ -30,7 +31,9 @@ class ReservationsTable
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with([
                 'pic:id,name',
-                'area:id,name',
+                // `category` wajib ikut: tanpa itu kolom Kategori kosong di
+                // setiap baris, tanpa error apa pun.
+                'area:id,name,category',
                 'eventType:id,name',
                 'menus:id,name',
             ]))
@@ -104,6 +107,15 @@ class ReservationsTable
                     ->placeholder('—')
                     ->toggleable(),
 
+                // Kolom biasa, BUKAN komponen layout — satu komponen layout
+                // mematikan <thead> seluruh tabel (aturan #4). Label dan warnanya
+                // dari AreaCategory (HasLabel, HasColor).
+                TextColumn::make('area.category')
+                    ->label('Kategori')
+                    ->badge()
+                    ->placeholder('—')
+                    ->toggleable(),
+
                 TextColumn::make('menus.name')
                     ->label('Menu')
                     ->badge()
@@ -145,6 +157,17 @@ class ReservationsTable
                     ->extraCellAttributes(['style' => 'min-width: 18rem']),
             ])
             ->filters([
+                // Lewat relasi area: reservasi tidak menyimpan kategori (aturan #21).
+                // Saringan Area di bawah sengaja TIDAK ikut menyempit — gabungan
+                // mustahil (Ballroom + FOYE) hanya menghasilkan daftar kosong yang
+                // langsung terlihat.
+                SelectFilter::make('kategori')
+                    ->label('Kategori')
+                    ->options(AreaCategory::class)
+                    ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null)
+                        ? $query
+                        : $query->whereHas('area', fn (Builder $area) => $area->inCategory($data['value']))),
+
                 SelectFilter::make('pic_id')
                     ->label('PIC')
                     ->options(fn () => User::query()->active()->orderBy('name')->pluck('name', 'id')),
