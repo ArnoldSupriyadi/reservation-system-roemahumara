@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\Ability;
+use App\Enums\AreaCategory;
 use App\Enums\ReservationStatus;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Reservation;
@@ -64,6 +65,27 @@ class UpcomingReservationsWidget extends TableWidget
     }
 
     /**
+     * Kategori yang sedang dilihat: 'semua', 'restaurant', atau 'ballroom'.
+     *
+     * Mekanisme yang sama dengan $rentang. Properti Livewire bisa diubah dari
+     * peramban, jadi nilai lain jatuh ke 'semua' — bukan menyaring dengan nilai
+     * asing dan menampilkan daftar kosong yang terbaca "tidak ada acara".
+     */
+    public string $kategori = 'semua';
+
+    public function pilihKategori(string $kategori): void
+    {
+        $this->kategori = AreaCategory::tryFrom($kategori)?->value ?? 'semua';
+
+        $this->resetTable();
+    }
+
+    private function kategoriAktif(): ?AreaCategory
+    {
+        return AreaCategory::tryFrom($this->kategori);
+    }
+
+    /**
      * Widget ikut Policy yang sama dengan resource-nya.
      *
      * Aturan #3 CLAUDE.md: yang diperiksa Ability, bukan nama role. Tanpa ini,
@@ -85,6 +107,9 @@ class UpcomingReservationsWidget extends TableWidget
                 $this->tombolRentang('terdekat', 'Terdekat'),
                 $this->tombolRentang('minggu', 'Minggu ini'),
                 $this->tombolRentang('bulan', 'Bulan ini'),
+                $this->tombolKategori('semua', 'Semua'),
+                $this->tombolKategori(AreaCategory::Restaurant->value, AreaCategory::Restaurant->getLabel()),
+                $this->tombolKategori(AreaCategory::Ballroom->value, AreaCategory::Ballroom->getLabel()),
             ])
             ->paginated(false)
             ->defaultSort('reservation_date')
@@ -119,9 +144,11 @@ class UpcomingReservationsWidget extends TableWidget
                     ->weight(FontWeight::Bold)
                     ->description(fn (Reservation $record) => $record->company),
 
+                // Tetap enam kolom: kategori jadi keterangan di bawah nama area.
                 TextColumn::make('area.name')
                     ->label('Area')
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->description(fn (Reservation $record) => $record->area?->category?->getLabel()),
 
                 TextColumn::make('pax')
                     ->label('Pax')
@@ -161,6 +188,20 @@ class UpcomingReservationsWidget extends TableWidget
             ->action(fn () => $this->pilihRentang($nilai));
     }
 
+    /** Tombol pemilih kategori, dengan penanda aktif yang sama dengan tombol rentang. */
+    private function tombolKategori(string $nilai, string $label): Action
+    {
+        $aktif = $this->kategori === $nilai;
+
+        return Action::make("kategori_{$nilai}")
+            ->label($label)
+            ->size('sm')
+            ->color($aktif ? 'primary' : 'gray')
+            ->button()
+            ->outlined(! $aktif)
+            ->action(fn () => $this->pilihKategori($nilai));
+    }
+
     private function judul(): string
     {
         return match ($this->rentang) {
@@ -178,7 +219,9 @@ class UpcomingReservationsWidget extends TableWidget
             default => 'Sepuluh reservasi mulai hari ini',
         };
 
-        return $rentang.'. Yang batal tidak ditampilkan.';
+        $kategori = $this->kategoriAktif();
+
+        return $rentang.($kategori !== null ? ' · '.$kategori->getLabel() : '').'. Yang batal tidak ditampilkan.';
     }
 
     /**
@@ -225,10 +268,18 @@ class UpcomingReservationsWidget extends TableWidget
     private function query(): Builder
     {
         $query = Reservation::query()
-            ->with(['area:id,name'])
+            // `category` ikut dimuat: tanpa itu keterangan kategori di kolom Area
+            // kosong di setiap baris, tanpa error.
+            ->with(['area:id,name,category'])
             ->where(fn (Builder $q) => $q
                 ->whereNull('status')
                 ->orWhere('status', '!=', ReservationStatus::Cancelled->value))
+            // Di query bersama, dipakai ketiga rentang. Aman di sini karena
+            // kategori tidak memotong periode waktu — berbeda dari saringan
+            // >= hari ini yang tetap HANYA di cabang terdekat di bawah. Karena
+            // disaring di sini, batas 10 baris Terdekat berlaku SESUDAH disaring.
+            ->when($this->kategoriAktif(), fn (Builder $q, AreaCategory $kategori) => $q
+                ->whereHas('area', fn (Builder $area) => $area->inCategory($kategori)))
             ->orderBy('reservation_date')
             ->orderBy('start_time');
 
