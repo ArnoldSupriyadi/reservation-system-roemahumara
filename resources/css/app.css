@@ -37,6 +37,22 @@
         @apply bg-ink text-white;
     }
 
+    /* Saringan kategori: satu kotak bersekat, bukan tiga tombol lepas. Di ponsel
+       memenuhi lebar dengan tiga kolom sama besar; di layar lebar seukuran isinya. */
+    .brut-segment {
+        @apply grid w-full grid-cols-3 border-[3px] border-ink bg-white shadow-brut-sm
+               sm:inline-grid sm:w-auto;
+    }
+
+    .brut-segment-item {
+        @apply border-s-[3px] border-ink px-3 py-2 text-center text-sm font-black
+               uppercase tracking-wide first:border-s-0 hover:bg-brand sm:px-6;
+    }
+
+    .brut-segment-active {
+        @apply bg-ink text-white hover:bg-ink;
+    }
+
     /* text-sm (0.875rem) diperbesar 10% menjadi 0.9625rem. */
     .brut-count {
         @apply inline-block border-[3px] border-ink bg-pop px-3 py-1

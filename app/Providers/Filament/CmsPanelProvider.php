@@ -60,7 +60,7 @@ class CmsPanelProvider extends PanelProvider
              * reservasi, dan letaknya persis di sebelah daftar yang mengisinya.
              */
             ->navigationItems([
-                NavigationItem::make('Kalender publik')
+                NavigationItem::make('Kalender hai ')
                     ->url(fn (): string => route('public.calendar'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-globe-alt')
                     ->group('Reservasi')
@@ -110,9 +110,6 @@ class CmsPanelProvider extends PanelProvider
             // Sorotan baris pada tabel widget dashboard. Terpisah dari view di
             // atas supaya masing-masing tetap menjelaskan satu hal saja.
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.dashboard-hover'))
-            // Latar langkah wizard yang aktif di form reservasi. Terpisah dari
-            // view lain supaya masing-masing tetap menjelaskan satu hal saja.
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.wizard-steps'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

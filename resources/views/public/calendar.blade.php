@@ -3,30 +3,32 @@
 @section('title', 'Jadwal '.$monthLabel.' — Roemah Umara')
 
 @section('content')
-    <section class="mb-5 flex flex-wrap items-center gap-3">
-        <h2 class="text-2xl font-black uppercase">{{ $monthLabel }}</h2>
+    {{-- Dua baris: identitas (bulan + jumlah, tautan Ballroom) lalu saringan.
+         Navigasi bulan sengaja di BAWAH kalender — dibaca dulu, baru pindah. --}}
+    <section class="mb-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-2xl font-black uppercase leading-none">{{ $monthLabel }}</h2>
+                <p class="brut-count">{{ $total }} Booking</p>
+            </div>
 
-        {{-- array_filter membuang kategori yang kosong, supaya "Semua" tidak
-             menulis ?kategori= telanjang di setiap tautan. --}}
-        <a href="{{ route('public.calendar', array_filter(['bulan' => $previousMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">‹ Sebelumnya</a>
-        <a href="{{ route('public.calendar', array_filter(['bulan' => $nextMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">Berikutnya ›</a>
+            <a href="{{ route('public.ballroom') }}" rel="nofollow" class="brut-btn">Ballroom</a>
+        </div>
 
-        {{-- Saringan kategori. Tombol aktif ditandai aria-current, bukan hanya
-             tampilannya. "Semua" menghapus parameternya. --}}
-        <nav class="flex flex-wrap gap-2" aria-label="Kategori">
+        {{-- Saringan kategori, satu kotak bersekat. Tombol aktif ditandai
+             aria-current, bukan hanya tampilannya. "Semua" menghapus
+             parameternya — array_filter membuang kategori kosong, supaya tidak
+             ada ?kategori= telanjang di tautan. --}}
+        <nav class="brut-segment" aria-label="Kategori">
             @foreach (['' => 'Semua', 'restaurant' => 'Restaurant', 'ballroom' => 'Ballroom'] as $nilai => $label)
                 <a
                     href="{{ route('public.calendar', array_filter(['bulan' => $month, 'kategori' => $nilai])) }}"
                     rel="nofollow"
-                    @class(['brut-btn', 'brut-chip-selected' => ($kategori ?? '') === $nilai])
+                    @class(['brut-segment-item', 'brut-segment-active' => ($kategori ?? '') === $nilai])
                     @if (($kategori ?? '') === $nilai) aria-current="page" @endif
                 >{{ $label }}</a>
             @endforeach
         </nav>
-
-        <a href="{{ route('public.ballroom') }}" rel="nofollow" class="brut-btn ms-auto">Kalender ballroom</a>
-
-        <p class="brut-count">{{ $total }} Booking</p>
     </section>
 
     <div class="brut-box overflow-x-auto">
@@ -107,6 +109,12 @@
             </tbody>
         </table>
     </div>
+
+    <nav class="mt-6 flex items-center justify-between gap-3" aria-label="Navigasi bulan">
+        <a href="{{ route('public.calendar', array_filter(['bulan' => $previousMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">‹ Sebelumnya</a>
+        <span class="hidden text-sm font-black uppercase tracking-wide sm:block">{{ $monthLabel }}</span>
+        <a href="{{ route('public.calendar', array_filter(['bulan' => $nextMonth, 'kategori' => $kategori])) }}" rel="nofollow" class="brut-btn">Berikutnya ›</a>
+    </nav>
 
     <section class="mt-5 flex flex-wrap gap-4 text-xs font-bold uppercase">
         <span class="flex items-center gap-2">
