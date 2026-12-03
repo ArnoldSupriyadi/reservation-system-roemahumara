@@ -115,4 +115,34 @@ class CateringCalendarCmsTest extends TestCase
             ->assertSee('UCR-1')
             ->assertDontSee(CateringResource::getUrl('edit', ['record' => $catering]), false);
     }
+
+    public function test_monthly_view_in_cms(): void
+    {
+        $catering = $this->catering();
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?bulan=2026-12')
+            ->assertOk()
+            ->assertSee('Desember 2026')
+            ->assertSee('UCR-1')
+            ->assertSee('10:00–12:00')
+            ->assertSee(CateringResource::getUrl('edit', ['record' => $catering]), false)
+            ->assertSee('/cms/catering-calendar?tanggal=2026-12-24', false);
+    }
+
+    public function test_cms_monthly_view_keeps_cancelled_struck_through(): void
+    {
+        $this->catering(['status' => ReservationStatus::Cancelled->value]);
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?bulan=2026-12')
+            ->assertSee('ru-cm-chip--cancelled', false);
+    }
+
+    public function test_daily_cms_view_links_to_its_month(): void
+    {
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?tanggal=2026-12-24')
+            ->assertSee('/cms/catering-calendar?bulan=2026-12', false);
+    }
 }

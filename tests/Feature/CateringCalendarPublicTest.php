@@ -173,4 +173,68 @@ class CateringCalendarPublicTest extends TestCase
 
         $this->assertTrue($this->tautanSidebar()->isVisible());
     }
+
+    public function test_monthly_view_lists_caterings_of_the_month(): void
+    {
+        $this->catering();
+        $this->catering(['catering_number' => 'UCR-2', 'event_date' => '2026-12-31', 'client_name' => 'BCA Akhir Tahun', 'start_time' => '19:00', 'end_time' => '21:30']);
+
+        $this->get('/kalender-ucr?bulan=2026-12')
+            ->assertOk()
+            ->assertSee('Desember 2026')
+            ->assertSee('UCR-1')
+            ->assertSee('Pertamina')
+            ->assertSee('10:00–12:00')
+            ->assertSee('BCA Akhir Tahun')
+            ->assertSee('19:00–21:30')
+            ->assertSee('Gedung Pertamina Pusat')
+            ->assertSee(route('public.catering', ['tanggal' => '2026-12-24']), false)
+            ->assertSee(route('public.catering', ['bulan' => '2027-01']), false)
+            ->assertDontSee('081999888777')
+            ->assertDontSee('Bu Rina Kontak');
+    }
+
+    public function test_monthly_view_never_loads_private_columns(): void
+    {
+        $this->catering();
+
+        $bulanan = $this->get('/kalender-ucr?bulan=2026-12')->assertOk()->viewData('bulanan');
+
+        $this->assertCount(1, $bulanan['perTanggal']['2026-12-24']);
+
+        foreach (['phone', 'email', 'contact_person'] as $kolom) {
+            $this->assertArrayNotHasKey($kolom, $bulanan['perTanggal']['2026-12-24'][0]->getAttributes());
+        }
+    }
+
+    public function test_monthly_view_hides_cancelled(): void
+    {
+        $this->catering(['client_name' => 'KLIEN YANG BATAL', 'status' => ReservationStatus::Cancelled->value]);
+
+        $this->get('/kalender-ucr?bulan=2026-12')->assertOk()->assertDontSee('KLIEN YANG BATAL');
+    }
+
+    public function test_bad_month_falls_back_to_this_month(): void
+    {
+        $ini = now()->format('Y-m');
+
+        $this->get('/kalender-ucr?bulan=2026-13')->assertOk()
+            ->assertViewHas('bulanan', fn (array $b) => $b['bulan'] === $ini);
+        $this->get('/kalender-ucr?bulan[]=x')->assertOk()
+            ->assertViewHas('bulanan', fn (array $b) => $b['bulan'] === $ini);
+    }
+
+    /** Tombol bulanan dulu menuju kalender RESERVASI di `/` — salah tujuan. */
+    public function test_view_switch_stays_on_catering(): void
+    {
+        $this->get('/kalender-ucr?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertSee(route('public.catering', ['bulan' => '2026-12']), false)
+            ->assertDontSee('Kalender bulanan');
+
+        $this->get('/kalender-ucr?bulan=2026-12')
+            ->assertOk()
+            ->assertSee('Harian')
+            ->assertSee(route('public.catering', ['tanggal' => '2026-12-01']), false);
+    }
 }

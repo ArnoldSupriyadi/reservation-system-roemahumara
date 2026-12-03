@@ -23,7 +23,7 @@ selesai, menunggu review Arnold.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **659 test, 654 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
+| Test | **669 test, 664 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -192,6 +192,10 @@ menyeluruh di akhir.
 (jam `10.00-12.00` terpecah, CONFIRMED hanya untuk pemilik `catering.confirm`),
 `/cms/catering-calendar` (klik blok membuka detail + tautan Ubah), dan
 `/kalender-ucr` (tanpa telepon, email, kontak; catering batal tidak tampil).
+
+**Tambahan 2026-12-03: tampilan Bulanan** di `/kalender-ucr?bulan=2026-12` dan
+`/cms/catering-calendar?bulan=2026-12`, dengan tombol Harian | Bulanan di kedua
+tampilan. Tanpa migrasi.
 
 **Deploy:** cukup `php artisan migrate`. Migrasi `2026_12_03_000003` menyisipkan
 baris penghitung `catering`, dan `2026_12_03_000004` memberi kelima hak ke role

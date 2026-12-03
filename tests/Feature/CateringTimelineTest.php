@@ -146,4 +146,38 @@ class CateringTimelineTest extends TestCase
         $this->assertTrue($catering->relationLoaded('menus'));
         $this->assertSame('Ratna PIC', $catering->pic->name);
     }
+
+    public function test_month_groups_caterings_by_date_in_time_order(): void
+    {
+        $this->catering(['start_time' => '14:00', 'end_time' => null, 'client_name' => 'BCA']);
+        $this->catering();
+        $this->catering(['event_date' => '2026-12-01', 'client_name' => 'Awal Bulan']);
+        $this->catering(['event_date' => '2027-01-02', 'client_name' => 'Bulan Lain']);
+
+        $bulan = app(CateringTimeline::class)->forMonth('2026-12');
+
+        $this->assertSame('2026-12', $bulan['bulan']);
+        $this->assertSame('2026-11', $bulan['sebelum']);
+        $this->assertSame('2027-01', $bulan['sesudah']);
+        $this->assertSame(['Pertamina', 'BCA'], collect($bulan['perTanggal']['2026-12-24'])->pluck('client_name')->all());
+        $this->assertCount(1, $bulan['perTanggal']['2026-12-01']);
+        $this->assertArrayNotHasKey('2027-01-02', $bulan['perTanggal']);
+        $this->assertSame(3, $bulan['total']);
+    }
+
+    public function test_month_public_mode_hides_private_columns_and_cancelled(): void
+    {
+        $this->catering();
+        $this->catering(['client_name' => 'Batal', 'status' => ReservationStatus::Cancelled->value]);
+
+        $publik = app(CateringTimeline::class)->forMonth('2026-12', publik: true);
+        $cms = app(CateringTimeline::class)->forMonth('2026-12');
+
+        $this->assertCount(1, $publik['perTanggal']['2026-12-24']);
+        $this->assertCount(2, $cms['perTanggal']['2026-12-24']);
+
+        foreach (['phone', 'email', 'contact_person'] as $kolom) {
+            $this->assertArrayNotHasKey($kolom, $publik['perTanggal']['2026-12-24'][0]->getAttributes());
+        }
+    }
 }

@@ -4,7 +4,7 @@
     Menerima:
     - $timeline  hasil CateringTimeline::forDate()
     - $publik    bool; false = panel detail memuat tautan Ubah ke CMS
-    - $tautan    ['kemarin', 'besok', 'hari_ini', 'aksi'] — URL milik permukaannya
+    - $tautan    ['kemarin', 'besok', 'hari_ini', 'aksi', 'harian', 'bulanan'] — URL milik permukaannya
 
     Geometri sudah dihitung CateringTimeline; Blade ini hanya menempelkan
     angkanya. Bentuknya meniru ballroom.timeline, tapi satu jalur — catering tidak
@@ -23,8 +23,12 @@
     $persen = fn (float $nilai): string => number_format($nilai, 4, '.', '');
 @endphp
 
+@include('catering._gaya-dasar')
+
 <div class="ru-ct">
     <div class="ru-ct-nav">
+        @include('catering._pilih-tampilan', ['aktif' => 'harian', 'tautan' => $tautan])
+
         <a class="ru-ct-tombol" href="{{ $tautan['kemarin'] }}" rel="nofollow">‹ Kemarin</a>
 
         <form class="ru-ct-pilih" method="get" action="{{ $tautan['aksi'] }}">
@@ -76,66 +80,14 @@
                         );
                     @endphp
 
-                    <button type="button" class="ru-ct-acara ru-ct-acara--{{ $status }}" style="{{ $gaya }}" data-status="{{ $status }}">
+                    <button type="button" class="ru-ct-acara ru-ct-buka ru-ct-acara--{{ $status }}" style="{{ $gaya }}" data-status="{{ $status }}">
                         {{-- Rentang jam SATU ekspresi, tanpa @if (aturan #18). --}}
                         <span class="ru-ct-waktu">{{ $c->start_time.($c->end_time !== null ? '–'.$c->end_time : '') }} · {{ $c->catering_number }}</span>
                         <strong class="ru-ct-klien">{{ $c->client_name }}</strong>
                         <span class="ru-ct-baris">{{ $c->location }}</span>
                     </button>
 
-                    <dialog class="ru-ct-detail" aria-label="Detail {{ $c->catering_number }}">
-                        <div class="ru-ct-detail-isi">
-                            <button type="button" class="ru-ct-tutup" aria-label="Tutup" autofocus>×</button>
-
-                            <p class="ru-ct-detail-nomor">{{ $c->catering_number }}</p>
-                            <h3 class="ru-ct-detail-klien">{{ $c->client_name }}</h3>
-
-                            <dl class="ru-ct-daftar">
-                                <dt>Jam</dt>
-                                <dd>{{ $c->start_time.($c->end_time !== null ? '–'.$c->end_time : ' (jam selesai belum diketahui)') }}</dd>
-
-                                <dt>Lokasi</dt>
-                                <dd class="ru-ct-panjang">{{ $c->location }}</dd>
-
-                                <dt>Pax</dt>
-                                <dd>{{ $c->paxLabel() }}</dd>
-
-                                <dt>PIC</dt>
-                                <dd>{{ $c->pic?->name ?? '—' }}</dd>
-
-                                <dt>Status</dt>
-                                <dd>{{ $publik ? ($c->status?->publicLabel() ?? 'Sedang dijajaki') : ($c->status?->label() ?? 'Belum ditentukan') }}</dd>
-
-                                @if ($c->menus->isNotEmpty())
-                                    <dt>Menu</dt>
-                                    <dd>
-                                        <ul class="ru-ct-menu">
-                                            @foreach ($c->menus as $menu)
-                                                <li>
-                                                    {{ $menu->name }} — {{ $menu->pivot->pax }} porsi
-                                                    @if (filled($menu->pivot->remark))
-                                                        <span class="ru-ct-panjang ru-ct-catatan">{{ $menu->pivot->remark }}</span>
-                                                    @endif
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </dd>
-                                @endif
-
-                                {{-- Remark penuh (aturan #4). --}}
-                                @if (filled($c->remark))
-                                    <dt>Remark</dt>
-                                    <dd class="ru-ct-panjang">{{ $c->remark }}</dd>
-                                @endif
-                            </dl>
-
-                            {{-- Hanya bagi yang boleh mengubah: tautan menuju 403 terbaca
-                                 sebagai "sistemnya error". --}}
-                            @if (! $publik && auth()->user()?->can('update', $c))
-                                <a class="ru-ct-tombol ru-ct-ubah" href="{{ \App\Filament\Resources\Caterings\CateringResource::getUrl('edit', ['record' => $c]) }}">Ubah</a>
-                            @endif
-                        </div>
-                    </dialog>
+                    @include('catering._detail', ['c' => $c, 'publik' => $publik])
                 @endforeach
 
                 @if ($timeline['hari_ini'])
@@ -163,28 +115,6 @@
                 return;
             }
             akar.dataset.ruCtSiap = '1';
-
-            // Blok → dialog detailnya (elemen tepat sesudahnya).
-            akar.querySelectorAll('.ru-ct-acara').forEach(function (blok) {
-                blok.addEventListener('click', function () {
-                    var dialog = blok.nextElementSibling;
-                    if (dialog && dialog.showModal) {
-                        dialog.showModal();
-                    }
-                });
-            });
-
-            akar.querySelectorAll('.ru-ct-detail').forEach(function (dialog) {
-                dialog.querySelector('.ru-ct-tutup').addEventListener('click', function () {
-                    dialog.close();
-                });
-                // Klik di latar (di luar kotak isi) menutup.
-                dialog.addEventListener('click', function (e) {
-                    if (e.target === dialog) {
-                        dialog.close();
-                    }
-                });
-            });
 
             // Tergulir ke 06:00 — catering sering mulai pagi.
             var gulir = akar.querySelector('.ru-ct-gulir');
@@ -238,45 +168,6 @@
 </script>
 
 <style>
-    .ru-ct {
-        --ru-ct-tinggi-jam: 3.5rem;
-        --ru-ct-tinggi: calc(24 * var(--ru-ct-tinggi-jam));
-        --ru-ct-lebar-jam: 4rem;
-        --ru-ct-garis: var(--gray-200, #e5e7eb);
-        --ru-ct-teks: var(--gray-950, #030712);
-        --ru-ct-samar: var(--gray-500, #6b7280);
-        --ru-ct-latar: #fff;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        color: var(--ru-ct-teks);
-    }
-
-    .fi-dark .ru-ct {
-        --ru-ct-garis: var(--gray-700, #374151);
-        --ru-ct-teks: var(--gray-50, #f9fafb);
-        --ru-ct-samar: var(--gray-400, #9ca3af);
-        --ru-ct-latar: var(--gray-900, #111827);
-    }
-
-    .ru-ct-nav {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .ru-ct-tombol,
-    .ru-ct-pilih input {
-        border: 1px solid var(--ru-ct-garis);
-        border-radius: 0.5rem;
-        padding: 0.375rem 0.75rem;
-        font-size: 0.875rem;
-        background: var(--ru-ct-latar);
-        color: inherit;
-        text-decoration: none;
-    }
-
     .ru-ct-tanggal {
         margin: 0 0 0 0.25rem;
         font-weight: 600;
@@ -385,96 +276,6 @@
 
     .ru-ct-baris {
         color: #374151;
-    }
-
-    .ru-ct-detail {
-        width: min(32rem, 92vw);
-        max-height: 88vh;
-        padding: 0;
-        border: none;
-        border-radius: 0.75rem;
-        overflow: visible;
-    }
-
-    .ru-ct-detail::backdrop {
-        background: rgba(0, 0, 0, 0.6);
-    }
-
-    .ru-ct-detail-isi {
-        position: relative;
-        max-height: 88vh;
-        overflow-y: auto;
-        padding: 1.25rem;
-        color: #030712;
-        background: #fff;
-        border-radius: 0.75rem;
-    }
-
-    /* Mencolok, sama seperti tombol tutup foto area: lingkaran putih bergaris. */
-    .ru-ct-tutup {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        width: 2.25rem;
-        height: 2.25rem;
-        border: 2px solid #111827;
-        border-radius: 9999px;
-        background: #fff;
-        color: #111827;
-        font-size: 1.25rem;
-        line-height: 1;
-        cursor: pointer;
-    }
-
-    .ru-ct-detail-nomor {
-        margin: 0;
-        font-family: ui-monospace, monospace;
-        font-size: 0.8125rem;
-        font-weight: 700;
-        color: #6b7280;
-    }
-
-    .ru-ct-detail-klien {
-        margin: 0.125rem 2.5rem 0.75rem 0;
-        font-size: 1.125rem;
-        font-weight: 700;
-    }
-
-    .ru-ct-daftar {
-        display: grid;
-        grid-template-columns: 5.5rem 1fr;
-        gap: 0.375rem 0.75rem;
-        margin: 0;
-        font-size: 0.875rem;
-    }
-
-    .ru-ct-daftar dt {
-        font-weight: 600;
-        color: #6b7280;
-    }
-
-    .ru-ct-daftar dd {
-        margin: 0;
-    }
-
-    .ru-ct-panjang {
-        white-space: pre-line;
-    }
-
-    .ru-ct-menu {
-        margin: 0;
-        padding-left: 1rem;
-    }
-
-    .ru-ct-catatan {
-        display: block;
-        font-style: italic;
-        color: #374151;
-    }
-
-    .ru-ct-ubah {
-        display: inline-block;
-        margin-top: 1rem;
     }
 
     .ru-ct-sekarang {

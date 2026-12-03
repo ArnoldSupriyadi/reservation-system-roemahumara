@@ -165,6 +165,14 @@ penghitung `counters.name = 'catering'`. Spec dan rencana v5 di `claude/`.
   memuat tautan Ubah. Pembagian lebar blok yang berimpit ada di
   `App\Support\TimelineLanes`, **dipakai bersama `BallroomTimeline`** — jangan
   menyalinnya kembali ke salah satunya.
+- **Dua tampilan: Harian dan Bulanan** (2026-12-03), di CMS dan publik. Ada
+  `?bulan=` di URL — apa pun isinya — berarti bulanan; nilai asing jatuh ke
+  bulan berjalan. `CateringTimeline::forMonth()` memakai query yang sama dengan
+  `forDate()`, jadi batas kolom publik tidak tersalin. Kotak tanggal dari
+  `MonthGrid`. Panel detail satu partial (`catering._detail`) untuk keduanya,
+  begitu juga token warna dan tombol (`catering._gaya-dasar`). Tombol pilihan
+  tampilan **tetap di kalender catering** — dulu tombol "Kalender bulanan" di
+  `/kalender-ucr` menuju kalender reservasi di `/`.
 - **Publik `/kalender-ucr`:** hanya `Catering::KOLOM_PUBLIK` yang dimuat
   (`phone`, `email`, `contact_person` tertutup), catering batal disaring di
   query, `noindex` lewat `layouts.public`. `CateringCalendarPublicTest` memeriksa

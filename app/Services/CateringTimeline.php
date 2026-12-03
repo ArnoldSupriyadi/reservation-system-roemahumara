@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ReservationStatus;
 use App\Models\Catering;
 use App\Support\Jam;
+use App\Support\MonthGrid;
 use App\Support\TimelineLanes;
 use Illuminate\Support\Collection;
 
@@ -30,7 +31,7 @@ class CateringTimeline
     {
         $acara = [];
 
-        foreach ($this->catering($date, $publik) as $catering) {
+        foreach ($this->catering($date, $date, $publik) as $catering) {
             $mulai = Jam::dari($catering->start_time);
 
             // Baris yang jamnya tidak terbaca dilewati, tidak menumbangkan halaman.
@@ -82,8 +83,39 @@ class CateringTimeline
         ];
     }
 
+    /**
+     * Catering sebulan untuk tampilan bulanan, dikelompokkan per tanggal dan
+     * terurut jam. Query yang sama dengan tampilan harian, jadi batas kolom
+     * publik dan saringan batal berlaku tanpa salinan.
+     *
+     * $bulan dinormalkan di sini: nilai asing jatuh ke bulan berjalan.
+     *
+     * @return array{bulan: string, label: string, sebelum: string, sesudah: string, sel: array<int, array{day: ?int, iso: ?string}>, perTanggal: array<string, list<Catering>>, total: int}
+     */
+    public function forMonth(?string $bulan, bool $publik = false): array
+    {
+        $bulan = MonthGrid::normalize($bulan);
+        $dari = $bulan.'-01';
+        $sampai = date('Y-m-t', strtotime($dari));
+
+        $catering = $this->catering($dari, $sampai, $publik);
+
+        return [
+            'bulan' => $bulan,
+            'label' => MonthGrid::label($bulan),
+            'sebelum' => MonthGrid::shift($bulan, -1),
+            'sesudah' => MonthGrid::shift($bulan, 1),
+            'sel' => MonthGrid::cells($bulan),
+            'perTanggal' => $catering
+                ->groupBy(fn (Catering $c) => $c->event_date->toDateString())
+                ->map(fn (Collection $hari) => $hari->values()->all())
+                ->all(),
+            'total' => $catering->count(),
+        ];
+    }
+
     /** @return Collection<int, Catering> */
-    private function catering(string $date, bool $publik): Collection
+    private function catering(string $dari, string $sampai, bool $publik): Collection
     {
         return Catering::query()
             // Permukaan publik: HANYA Catering::KOLOM_PUBLIK, ditegakkan di query
@@ -95,7 +127,9 @@ class CateringTimeline
                     ->whereNull('status')
                     ->orWhere('status', '!=', ReservationStatus::Cancelled->value)))
             ->with(['pic:id,name', 'menus' => fn ($q) => $q->inMenuOrder()])
-            ->whereDate('event_date', $date)
+            ->whereDate('event_date', '>=', $dari)
+            ->whereDate('event_date', '<=', $sampai)
+            ->orderBy('event_date')
             ->orderBy('start_time')
             ->orderBy('id')
             ->get();
