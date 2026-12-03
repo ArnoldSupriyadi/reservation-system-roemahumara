@@ -11,8 +11,8 @@ ke sini.
 Perbarui berkas ini setiap kali sebuah keputusan diambil atau sebuah task
 selesai — bukan setiap commit.
 
-**Terakhir diperbarui:** 2026-09-14 — spec dan rencana v3 (jeda bersih-bersih
-ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
+**Terakhir diperbarui:** 2026-12-03 — v5 pencatatan catering UCR (Task 38–44)
+selesai, menunggu review Arnold.
 
 ---
 
@@ -23,7 +23,7 @@ ballroom + kalender ballroom, Task 25–31) masuk git; rancangan meja ditutup.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **592 hijau, 1861 assertion**, ± 5 menit (sesudah v4 + tombol wizard + pesan jeda, 2026-09-14) |
+| Test | **655 test, 650 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -161,6 +161,51 @@ jeda review per task; review dilakukan sekaligus sesudahnya.
 kalau ada area yang namanya tidak dikenal. Area contoh `RUANGAN 1` di database dev
 sudah dihapus 2026-09-14 atas izin Arnold; periksa `/cms/areas` produksi sebelum
 deploy. Database dev perlu `php artisan migrate`.
+
+---
+
+## v5: pencatatan catering UCR (Task 38–44)
+
+- Spec: `claude/2026-12-03-catering-ucr-design.md`
+- Rencana: `claude/2026-12-03-catering-ucr-plan.md`
+
+Diminta Arnold 2026-12-03: mencatat pesanan catering, yaitu acara di **luar**
+venue (mis. Pertamina, 24 Desember 2026, 10:00–12:00). Fungsinya pencatat, jadi
+dua catering di jam yang sama sah dan tidak diperingatkan. Tabel sendiri, bukan
+reservasi berarea khusus (bagian 3 spec). Nomor `UCR-1`, `UCR-2`, … dari
+penghitung sendiri.
+
+| Task | Isi | Status |
+|---|---|---|
+| 38 | Tabel `caterings` + `catering_menu`, model, penghitung `catering` | **selesai** |
+| 39 | Lima hak `catering.*`, `CateringPolicy`, migrasi hak admin | **selesai** |
+| 40 | `CateringWriter` (nomor, idempotency, version, jam, pax, PIC wajib) | **selesai** |
+| 41 | `/cms/caterings` — daftar dan form satu halaman | **selesai** |
+| 42 | `CateringTimeline` + `/cms/catering-calendar`; `TimelineLanes` dipakai bersama ballroom | **selesai** |
+| 43 | Halaman publik `/kalender-ucr`, tautan sidebar | **selesai** |
+| 44 | Dokumentasi | **selesai** |
+
+Dikerjakan berurutan tanpa review per task (permintaan Arnold); satu review
+menyeluruh di akhir.
+
+**Menunggu pemeriksaan mata Arnold di peramban:** form `/cms/caterings/create`
+(jam `10.00-12.00` terpecah, CONFIRMED hanya untuk pemilik `catering.confirm`),
+`/cms/catering-calendar` (klik blok membuka detail + tautan Ubah), dan
+`/kalender-ucr` (tanpa telepon, email, kontak; catering batal tidak tampil).
+
+**Deploy:** cukup `php artisan migrate`. Migrasi `2026_12_03_000003` menyisipkan
+baris penghitung `catering`, dan `2026_12_03_000004` memberi kelima hak ke role
+`admin` tanpa mencabut hak lain. Role `staff` sengaja **tidak** diberi hak
+catering — atur lewat `/cms/roles`.
+
+**Catatan mesin dev (2026-12-03).** `php.ini` MAMP mematikan `gd` dan `intl` dan
+membatasi memori 128M; `php artisan test` di mesin ini gagal ± 35 test lalu
+tumbang kehabisan memori. Jalankan suite dengan
+`php -d extension=gd -d extension=intl -d memory_limit=1G vendor/bin/phpunit`.
+Lima test sudah merah sebelum v5, dari commit `b085908`: label sidebar "Kalender
+publik" berganti jadi "Kalender hai " (4 test `PublicCalendarNavigationTest`) dan
+render hook gaya langkah wizard dihapus (`ReservationFormButtonsTest`). Belum
+disentuh — menunggu keputusan Arnold.
 
 ---
 

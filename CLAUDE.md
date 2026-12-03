@@ -13,6 +13,8 @@ Volume ± 15 reservasi per bulan, sekitar 8 pengguna, semua internal.
 - Rencana UI: `claude/2026-08-10-reservasi-roemah-umara-plan-ui.md` (Task 12–18)
 - Spec v2: `claude/2026-08-20-kalender-publik-dan-nomor-reservasi-design.md`
 - Rencana v2: `claude/2026-08-20-kalender-publik-dan-nomor-reservasi-plan.md` (Task 19–24)
+- Spec dan rencana v5 (catering UCR): `claude/2026-12-03-catering-ucr-design.md`,
+  `claude/2026-12-03-catering-ucr-plan.md` (Task 38–44)
 
 Kerjakan berurutan. Jangan melompat. Satu task per sesi review.
 **Task 0–24 seluruhnya sudah selesai**; pekerjaan sesudahnya tercatat di
@@ -131,6 +133,43 @@ penjagaan.
   skrip yang menyebut atribut penanda membuat teksnya selalu tertulis, sehingga
   ketiadaannya tidak bisa diuji.
 - **Rentang jam dirakit dalam satu ekspresi** — lihat aturan #18.
+
+## Catering (UCR)
+
+Pesanan catering — acara di **luar** venue — dicatat di tabel sendiri
+`caterings` (+ pivot `catering_menu`), bernomor `UCR-1`, `UCR-2`, … dari
+penghitung `counters.name = 'catering'`. Spec dan rencana v5 di `claude/`.
+
+- **Tabel sendiri, bukan reservasi berarea "CATERING".** Aturan yang lahir dari
+  ruangan — area wajib (#12), bentrok area, jeda ballroom (#20), jam operasional
+  (#18) — tidak berlaku untuk catering. Memasukkannya ke `reservations` menuntut
+  pengecualian di setiap aturan itu, dan pengecualian yang tersebar adalah
+  tempat kebocoran. **Jangan menyatukannya kembali.**
+- **Tidak ada pengecekan bentrok, sengaja** (keputusan Arnold 2026-12-03).
+  Fungsinya pencatat: dua catering di jam yang sama sah, tanpa peringatan.
+  Jangan menyambungkan `ConflictChecker` atau `CleaningBufferChecker` ke sini.
+- **Tidak ada batas jam operasional.** Catering bisa mulai 06:00. Yang dijaga:
+  jam selesai (kalau diisi) setelah jam mulai di hari yang sama, `pax_max` >
+  `pax`, dan kolom wajib termasuk **PIC**.
+- **Penyimpanan wajib lewat `CateringWriter`** — padanan aturan #5: idempotency,
+  `version` (#6), nomor di dalam transaksi (#11), menu lewat repeater
+  `menu_items` yang di-`sync()` writer (#15). Halaman Create/Edit memakai trait
+  `Caterings\Pages\Concerns\SavesThroughCateringWriter`.
+- **Lima hak sendiri:** `catering.view|create|update|delete|confirm`.
+  `reservation.confirm` **tidak** meloloskan CONFIRMED catering. Hanya perubahan
+  **menjadi** CONFIRMED yang dijaga; staf tanpa hak tetap bisa mengubah remark
+  pesanan yang sudah dikonfirmasi. Admin mendapat kelimanya; `staff` tidak.
+- **Kalender:** `CateringTimeline` menghitung, Blade `catering.timeline`
+  menggambar, dipakai `/cms/catering-calendar` dan `/kalender-ucr`. Satu jalur,
+  tanpa kolom ruangan. Klik blok membuka `<dialog>` detail; di CMS dialognya
+  memuat tautan Ubah. Pembagian lebar blok yang berimpit ada di
+  `App\Support\TimelineLanes`, **dipakai bersama `BallroomTimeline`** — jangan
+  menyalinnya kembali ke salah satunya.
+- **Publik `/kalender-ucr`:** hanya `Catering::KOLOM_PUBLIK` yang dimuat
+  (`phone`, `email`, `contact_person` tertutup), catering batal disaring di
+  query, `noindex` lewat `layouts.public`. `CateringCalendarPublicTest` memeriksa
+  `getAttributes()`. Seperti halaman publik lain: remark ikut terbaca siapa pun
+  yang punya tautannya.
 
 ## Export Excel
 
@@ -399,6 +438,11 @@ memperbarui berkas ini akan membuat test berbunyi.
    permukaan publik**. Jangan menyalinnya ke tempat lain: menarik satu kolom
    dari satu halaman sementara halaman lain tetap membukanya adalah kebocoran
    yang tidak terlihat.
+
+   **Permukaan publik ketiga: `/kalender-ucr`** (catering, 2026-12-03) punya
+   daftarnya sendiri, `Catering::KOLOM_PUBLIK`, karena tabelnya lain. Yang
+   tertutup di sana: `phone`, `email`, dan juga `contact_person`. Catering batal
+   tidak dimuat. Lihat bagian **Catering**.
 
    **Permukaan publik kedua: `/ballroom`** (kalender ballroom, 2026-09-14).
    Kolom terlarangnya sama dan ditegakkan di tempat yang sama — `select()` di

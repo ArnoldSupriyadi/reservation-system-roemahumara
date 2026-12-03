@@ -19,7 +19,7 @@ PHPUnit 11, spatie/laravel-activitylog, spatie/laravel-permission.
 
 ## Global Constraints
 
-- Lanjutan Task 24; task di sini bernomor **25–31**.
+- Rencana **v5**. Task 25–31 sudah dipakai v3 dan 32–37 dipakai v4, jadi task di sini bernomor **38–44**. (Ledger eksekusi menyebutnya 25–31 — nomor yang dipakai saat dikerjakan; urutannya sama.)
 - Prefiks nomor: `UCR-`, tanpa nol di depan (`UCR-1`), penghitung `counters.name = 'catering'`.
 - Aturan CLAUDE.md #1 (MySQL untuk test), #2 (`save()`, bukan update massal), #3 (cek `Ability`, bukan role), #4 (remark utuh), #6 (`version` integer), #8 (`forgetCachedPermissions()`), #11 (`NumberSequence::next()` di dalam transaksi), #17 (`JamCast`, kolom tetap `TIME`), #18 (jam 24 jam; rentang jam dirakit dalam satu ekspresi Blade), #19/#21 (status `VARCHAR(20)` bukan ENUM MySQL; perubahan bentuk data lewat migrasi **baru**; jangan panggil `up()` berisi DDL dari test).
 - **Tidak** ada batas jam operasional, cek bentrok, maupun jeda bersih-bersih untuk catering.
@@ -33,15 +33,15 @@ PHPUnit 11, spatie/laravel-activitylog, spatie/laravel-permission.
 
 ## Review Focus
 
-1. Catering mulai 23:30 tanpa jam selesai: durasi bawaan 120 menit tidak boleh menggambar blok melewati 24:00 → dipotong di 100%. Test di Task 29.
-2. Staf tanpa `catering.confirm` mengubah remark catering yang **sudah** CONFIRMED: harus tetap tersimpan, karena penjaga hanya menolak perubahan **menjadi** CONFIRMED. Test di Task 28.
-3. Dobel submit dengan `idempotency_key` yang sama: mengembalikan baris yang sama, penghitung naik sekali saja (`UCR-1`, bukan `UCR-2`). Test di Task 27.
-4. Remark/nama klien berisi `<script>` di `/kalender-ucr`: harus ter-escape. Test di Task 30.
-5. `?tanggal[]=x` dan `?tanggal=2026-02-30` di `/kalender-ucr` dan `/cms/catering-calendar`: jatuh ke hari ini, status 200. Test di Task 30.
+1. Catering mulai 23:30 tanpa jam selesai: durasi bawaan 120 menit tidak boleh menggambar blok melewati 24:00 → dipotong di 100%. Test di Task 42.
+2. Staf tanpa `catering.confirm` mengubah remark catering yang **sudah** CONFIRMED: harus tetap tersimpan, karena penjaga hanya menolak perubahan **menjadi** CONFIRMED. Test di Task 41.
+3. Dobel submit dengan `idempotency_key` yang sama: mengembalikan baris yang sama, penghitung naik sekali saja (`UCR-1`, bukan `UCR-2`). Test di Task 40.
+4. Remark/nama klien berisi `<script>` di `/kalender-ucr`: harus ter-escape. Test di Task 43.
+5. `?tanggal[]=x` dan `?tanggal=2026-02-30` di `/kalender-ucr` dan `/cms/catering-calendar`: jatuh ke hari ini, status 200. Test di Task 43.
 
 ---
 
-### Task 25: Tabel, model, dan penghitung catering
+### Task 38: Tabel, model, dan penghitung catering
 
 **Files:**
 - Create: `database/migrations/2026_12_03_000001_create_caterings_table.php`
@@ -72,7 +72,7 @@ PHPUnit 11, spatie/laravel-activitylog, spatie/laravel-permission.
 
 ---
 
-### Task 26: Hak akses catering
+### Task 39: Hak akses catering
 
 **Files:**
 - Modify: `app/Enums/Ability.php` (lima case + label)
@@ -101,7 +101,7 @@ PHPUnit 11, spatie/laravel-activitylog, spatie/laravel-permission.
 
 ---
 
-### Task 27: `CateringWriter`
+### Task 40: `CateringWriter`
 
 **Files:**
 - Create: `app/Services/CateringWriter.php`
@@ -111,7 +111,7 @@ PHPUnit 11, spatie/laravel-activitylog, spatie/laravel-permission.
 - Test: `tests/Feature/CateringWriterTest.php`
 
 **Interfaces:**
-- Consumes: `Catering` (Task 25), `NumberSequence::next(string): int`, `TimeInput`, `Jam`.
+- Consumes: `Catering` (Task 38), `NumberSequence::next(string): int`, `TimeInput`, `Jam`.
 - Produces:
   - `CateringWriter::create(array $data, string $idempotencyKey, User $actor): Catering`
   - `CateringWriter::update(Catering $catering, array $data, int $expectedVersion, User $actor): Catering`
@@ -142,7 +142,7 @@ Aturan yang diperiksa di writer, terhadap keadaan **hasil** (`effectiveState` se
 
 ---
 
-### Task 28: Resource Filament `/cms/caterings`
+### Task 41: Resource Filament `/cms/caterings`
 
 **Files:**
 - Create: `app/Filament/Resources/Caterings/CateringResource.php`
@@ -180,7 +180,7 @@ Ketentuan:
 
 ---
 
-### Task 29: `CateringTimeline` dan kalender CMS
+### Task 42: `CateringTimeline` dan kalender CMS
 
 **Files:**
 - Create: `app/Support/TimelineLanes.php` (dipindah dari `BallroomTimeline::bagiLebar()` + `berimpit()`)
@@ -214,7 +214,7 @@ Ketentuan:
 
 ---
 
-### Task 30: Halaman publik `/kalender-ucr`
+### Task 43: Halaman publik `/kalender-ucr`
 
 **Files:**
 - Create: `app/Http/Controllers/CateringCalendarController.php`
@@ -244,11 +244,11 @@ Ketentuan:
 
 ---
 
-### Task 31: Dokumentasi
+### Task 44: Dokumentasi
 
 **Files:**
 - Modify: `CLAUDE.md` (bagian baru **Catering** sesudah **Kalender ballroom**; aturan #10 menyebut `/kalender-ucr` sebagai permukaan publik ketiga dengan daftarnya sendiri `Catering::KOLOM_PUBLIK`; daftar Dokumen menyebut spec dan rencana ini)
-- Modify: `claude/PROGRESS.md` (Task 25–31 selesai, langkah deploy: `php artisan migrate` saja; migrasi 000003 dan 000004 mengisi penghitung dan hak admin di server hidup)
+- Modify: `claude/PROGRESS.md` (Task 38–44 selesai, langkah deploy: `php artisan migrate` saja; migrasi 000003 dan 000004 mengisi penghitung dan hak admin di server hidup)
 
 - [ ] **Step 1:** Tulis bagian Catering: tabel sendiri dan alasannya (bukan area khusus), tidak ada cek bentrok/jam operasional dan itu disengaja, `UCR-`, lima ability dan `catering.confirm` terpisah, `KOLOM_PUBLIK` catering (tanpa `contact_person`, keputusan yang bisa dibuka Arnold), `TimelineLanes` dipakai bersama.
 - [ ] **Step 2:** `php artisan test` → seluruh suite hijau.
