@@ -29,7 +29,7 @@ class DatabaseSeederTest extends TestCase
     {
         $this->seed();
 
-        $this->assertCount(8, Role::findByName('admin')->permissions);
+        $this->assertCount(13, Role::findByName('admin')->permissions);
         $this->assertCount(3, Role::findByName('staff')->permissions);
     }
 

@@ -10,8 +10,8 @@ namespace App\Enums;
  * diubah admin lewat UI adalah role dan kemampuan apa saja yang dimuatnya.
  *
  * Sengaja dinamai menurut kemampuan bisnis, bukan per-CRUD-per-Resource.
- * Delapan baris di sini menggantikan sekitar empat puluh permission yang
- * akan di-generate Filament Shield.
+ * Daftar pendek ini menggantikan puluhan permission yang akan di-generate
+ * Filament Shield.
  */
 enum Ability: string
 {
@@ -23,6 +23,11 @@ enum Ability: string
     case ManageMaster = 'master.manage';
     case ManageUser = 'user.manage';
     case ManageRole = 'role.manage';
+    case ViewCatering = 'catering.view';
+    case CreateCatering = 'catering.create';
+    case UpdateCatering = 'catering.update';
+    case DeleteCatering = 'catering.delete';
+    case ConfirmCatering = 'catering.confirm';
 
     public function label(): string
     {
@@ -35,6 +40,11 @@ enum Ability: string
             self::ManageMaster => 'Kelola master area, event, menu',
             self::ManageUser => 'Kelola pengguna',
             self::ManageRole => 'Kelola role dan hak akses',
+            self::ViewCatering => 'Lihat catering',
+            self::CreateCatering => 'Tambah catering',
+            self::UpdateCatering => 'Ubah catering',
+            self::DeleteCatering => 'Hapus catering',
+            self::ConfirmCatering => 'Tetapkan status CONFIRMED catering',
         };
     }
 

@@ -59,7 +59,7 @@ class RoleResource extends Resource
     }
 
     /**
-     * Pilihan dibatasi pada delapan Ability yang dikenali kode. Kalau suatu saat
+     * Pilihan dibatasi pada Ability yang dikenali kode. Kalau suatu saat
      * ada baris permission liar di database, baris itu tidak muncul dan tidak
      * bisa diberikan — inilah yang menjaga nama permission tetap menjadi kode.
      *
@@ -88,6 +88,7 @@ class RoleResource extends Resource
     {
         $notes = [
             Ability::ConfirmReservation->value => 'Memberi kemampuan ini berarti mempercayai pengguna untuk mengunci status reservasi.',
+            Ability::ConfirmCatering->value => 'Memberi kemampuan ini berarti mempercayai pengguna untuk mengunci status catering.',
             Ability::ManageRole->value => 'Hati-hati. Pengguna dengan kemampuan ini bisa mengubah hak akses siapa pun, termasuk dirinya sendiri.',
         ];
 

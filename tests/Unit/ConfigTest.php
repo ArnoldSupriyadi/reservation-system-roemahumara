@@ -17,12 +17,12 @@ class ConfigTest extends TestCase
     {
         $this->assertSame('reservation.delete', Ability::DeleteReservation->value);
         $this->assertSame('master.manage', Ability::ManageMaster->value);
-        $this->assertCount(8, Ability::cases());
+        $this->assertCount(13, Ability::cases());
     }
 
     public function test_ability_values_and_options_stay_in_sync(): void
     {
-        $this->assertCount(8, Ability::values());
+        $this->assertCount(13, Ability::values());
         $this->assertSame(
             Ability::values(),
             array_keys(Ability::options()),

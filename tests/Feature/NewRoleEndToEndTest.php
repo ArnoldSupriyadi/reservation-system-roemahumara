@@ -68,7 +68,7 @@ class NewRoleEndToEndTest extends TestCase
 
         Livewire::test(ManageRoles::class)
             ->assertCanSeeTableRecords([Role::findByName('admin'), Role::findByName('staff')])
-            ->assertTableColumnStateSet('permissions_count', 8, Role::findByName('admin'))
+            ->assertTableColumnStateSet('permissions_count', 13, Role::findByName('admin'))
             ->assertTableColumnStateSet('permissions_count', 3, Role::findByName('staff'))
             ->assertTableColumnStateSet('users_count', 1, Role::findByName('staff'));
     }
