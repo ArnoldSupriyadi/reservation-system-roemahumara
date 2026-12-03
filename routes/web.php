@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BallroomCalendarController;
+use App\Http\Controllers\CateringCalendarController;
 use App\Http\Controllers\PublicCalendarController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,10 @@ Route::get('/', PublicCalendarController::class)->name('public.calendar');
 // Kalender ballroom satu hari. Permukaan publik kedua — batas kolomnya sama
 // dengan `/` (aturan #10 CLAUDE.md), ditegakkan di BallroomTimeline.
 Route::get('/ballroom', BallroomCalendarController::class)->name('public.ballroom');
+
+// Kalender catering satu hari. Permukaan publik ketiga, dengan daftar kolomnya
+// sendiri: Catering::KOLOM_PUBLIK, ditegakkan di CateringTimeline.
+Route::get('/kalender-ucr', CateringCalendarController::class)->name('public.catering');
 
 /*
  * Dokumen cetak reservasi TIDAK didaftarkan di sini.

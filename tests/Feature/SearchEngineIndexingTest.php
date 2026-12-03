@@ -16,9 +16,9 @@ class SearchEngineIndexingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_both_public_pages_ask_not_to_be_indexed(): void
+    public function test_every_public_page_asks_not_to_be_indexed(): void
     {
-        foreach (['/', '/ballroom'] as $url) {
+        foreach (['/', '/ballroom', '/kalender-ucr'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('<meta name="robots" content="noindex, nofollow">', false);

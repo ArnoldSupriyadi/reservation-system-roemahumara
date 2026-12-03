@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\Reservations\Pages\ListReservations;
 use App\Filament\Widgets\UpcomingReservationsWidget;
 use App\Models\Area;
+use App\Models\Catering;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationSpreadsheet;
@@ -145,6 +146,31 @@ class TwentyFourHourClockTest extends TestCase
             ->assertOk()
             ->assertSee('19:00–21:30')
             ->assertDontSee('7:00 PM');
+    }
+
+    /**
+     * Permukaan ketujuh sampai kesembilan: catering — kalender publik, kalender
+     * CMS, dan tabelnya. Yang diperiksa label bloknya, bukan sumbu jam.
+     */
+    public function test_catering_surfaces_show_twenty_four_hour(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        Catering::factory()->create([
+            'event_date' => today(),
+            'start_time' => '19:00',
+            'end_time' => '21:30',
+            'client_name' => 'Catering Malam',
+            'pic_id' => $admin->id,
+        ]);
+
+        $this->get('/kalender-ucr')->assertOk()->assertSee('19:00–21:30')->assertDontSee('7:00 PM');
+
+        $this->actingAs($admin);
+        $this->get('/cms/catering-calendar')->assertOk()->assertSee('19:00–21:30')->assertDontSee('7:00 PM');
+        $this->get('/cms/caterings')->assertOk()->assertSee('19:00–21:30')->assertDontSee('7:00 PM');
     }
 
     public function test_the_export_writes_twenty_four_hour(): void

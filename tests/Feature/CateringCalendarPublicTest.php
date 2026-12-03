@@ -1,0 +1,160 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ReservationStatus;
+use App\Models\Area;
+use App\Models\Catering;
+use App\Models\Reservation;
+use App\Models\User;
+use Database\Seeders\MasterSeeder;
+use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CateringCalendarPublicTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $pic;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->pic = User::factory()->create(['name' => 'Ratna PIC']);
+    }
+
+    private function catering(array $lain = []): Catering
+    {
+        return Catering::factory()->create(array_merge([
+            'catering_number' => 'UCR-1',
+            'event_date' => '2026-12-24',
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'client_name' => 'Pertamina',
+            'contact_person' => 'Bu Rina Kontak',
+            'phone' => '081999888777',
+            'email' => 'rahasia@pertamina.test',
+            'location' => 'Gedung Pertamina Pusat',
+            'pic_id' => $this->pic->id,
+        ], $lain));
+    }
+
+    public function test_the_page_opens_without_logging_in(): void
+    {
+        $this->catering();
+
+        $this->assertGuest();
+        $this->get('/kalender-ucr?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertSee('Kalender Catering')
+            ->assertSee('UCR-1')
+            ->assertSee('Pertamina')
+            ->assertSee('10:00–12:00')
+            ->assertSee('Gedung Pertamina Pusat')
+            ->assertSee('Ratna PIC');
+    }
+
+    public function test_private_columns_are_never_loaded(): void
+    {
+        $this->catering();
+
+        $response = $this->get('/kalender-ucr?tanggal=2026-12-24')->assertOk();
+
+        $blok = $response->viewData('timeline')['blok'];
+        $this->assertCount(1, $blok, 'Test ini tidak memeriksa apa pun kalau bloknya tidak ada.');
+
+        $dimuat = array_keys($blok[0]['catering']->getAttributes());
+
+        foreach (['phone', 'email', 'contact_person'] as $kolom) {
+            $this->assertNotContains($kolom, $dimuat, "{$kolom} ikut dimuat di halaman publik.");
+        }
+
+        $response
+            ->assertDontSee('081999888777')
+            ->assertDontSee('rahasia@pertamina.test')
+            ->assertDontSee('Bu Rina Kontak');
+    }
+
+    public function test_cancelled_is_not_shown(): void
+    {
+        $this->catering(['client_name' => 'KLIEN YANG BATAL', 'status' => ReservationStatus::Cancelled->value]);
+
+        $this->get('/kalender-ucr?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertDontSee('KLIEN YANG BATAL');
+    }
+
+    public function test_html_in_remark_and_client_is_escaped(): void
+    {
+        $this->catering([
+            'client_name' => '<b>Klien</b>',
+            'remark' => '<script>alert(1)</script>',
+        ]);
+
+        $this->get('/kalender-ucr?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertDontSee('<b>Klien</b>', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+    }
+
+    public function test_the_edit_link_never_appears_publicly(): void
+    {
+        $this->catering();
+
+        $this->get('/kalender-ucr?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertDontSee('/cms/caterings', false);
+    }
+
+    public function test_bad_date_falls_back_to_today(): void
+    {
+        $this->get('/kalender-ucr?tanggal[]=x')->assertOk();
+        $this->get('/kalender-ucr?tanggal=2026-02-30')
+            ->assertOk()
+            ->assertViewHas('timeline', fn (array $t) => $t['tanggal'] === today()->toDateString());
+    }
+
+    public function test_reservations_and_caterings_stay_apart(): void
+    {
+        $this->seed(MasterSeeder::class);
+
+        $this->catering(['client_name' => 'Klien Catering Unik']);
+        Reservation::factory()->create([
+            'reservation_date' => '2026-12-24',
+            'guest_name' => 'Tamu Reservasi Unik',
+            'area_id' => Area::where('name', 'BALLROOM 1')->sole()->id,
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'pic_id' => $this->pic->id,
+        ]);
+
+        $this->get('/kalender-ucr?tanggal=2026-12-24')->assertDontSee('Tamu Reservasi Unik');
+        $this->get('/ballroom?tanggal=2026-12-24')->assertDontSee('Klien Catering Unik');
+        $this->get('/?bulan=2026-12')->assertDontSee('Klien Catering Unik');
+    }
+
+    private function tautanSidebar(): NavigationItem
+    {
+        Filament::setCurrentPanel('cms');
+
+        $items = collect(Filament::getPanel('cms')->getNavigationItems())
+            ->filter(fn ($item) => $item->getLabel() === 'Kalender catering publik');
+
+        $this->assertCount(1, $items);
+
+        return $items->first();
+    }
+
+    public function test_sidebar_links_to_public_page_in_new_tab(): void
+    {
+        $tautan = $this->tautanSidebar();
+
+        $this->assertSame(route('public.catering'), $tautan->getUrl());
+        $this->assertTrue($tautan->shouldOpenUrlInNewTab());
+        $this->assertSame('Catering', $tautan->getGroup());
+    }
+}

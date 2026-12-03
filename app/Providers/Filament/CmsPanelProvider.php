@@ -66,6 +66,12 @@ class CmsPanelProvider extends PanelProvider
                     ->icon('heroicon-o-globe-alt')
                     ->group('Reservasi')
                     ->sort(2),
+                // Pasangannya untuk catering, alasan tab baru dan closure-nya sama.
+                NavigationItem::make('Kalender catering publik')
+                    ->url(fn (): string => route('public.catering'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-globe-alt')
+                    ->group('Catering')
+                    ->sort(3),
             ])
             ->colors([
                 'primary' => Color::Amber,
