@@ -49,7 +49,7 @@ class CateringCalendarPublicTest extends TestCase
         $this->assertGuest();
         $this->get('/kalender-ucr?tanggal=2026-12-24')
             ->assertOk()
-            ->assertSee('Kalender Umara Catering')
+            ->assertSee('Kalender Catering')
             ->assertSee('UCR-1')
             ->assertSee('Pertamina')
             ->assertSee('10:00–12:00')
@@ -243,7 +243,7 @@ class CateringCalendarPublicTest extends TestCase
         foreach (['/kalender-ucr', '/kalender-ucr?bulan=2026-12'] as $url) {
             $this->get($url)
                 ->assertOk()
-                ->assertSee('Kalender Umara Catering')
+                ->assertSee('Kalender Catering')
                 ->assertSee('img/ucr-logo.png', false)
                 ->assertSee('alt="Umara Catering"', false)
                 ->assertDontSee('logo-roemah-umara.png', false);
