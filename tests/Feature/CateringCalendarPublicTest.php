@@ -49,7 +49,7 @@ class CateringCalendarPublicTest extends TestCase
         $this->assertGuest();
         $this->get('/kalender-ucr?tanggal=2026-12-24')
             ->assertOk()
-            ->assertSee('Kalender Catering')
+            ->assertSee('Kalender Umara Catering')
             ->assertSee('UCR-1')
             ->assertSee('Pertamina')
             ->assertSee('10:00–12:00')
@@ -236,5 +236,35 @@ class CateringCalendarPublicTest extends TestCase
             ->assertOk()
             ->assertSee('Harian')
             ->assertSee(route('public.catering', ['tanggal' => '2026-12-01']), false);
+    }
+
+    public function test_the_header_is_umara_catering(): void
+    {
+        foreach (['/kalender-ucr', '/kalender-ucr?bulan=2026-12'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('Kalender Umara Catering')
+                ->assertSee('img/ucr-logo.png', false)
+                ->assertSee('alt="Umara Catering"', false)
+                ->assertDontSee('logo-roemah-umara.png', false);
+        }
+    }
+
+    public function test_other_public_pages_keep_the_roemah_umara_header(): void
+    {
+        foreach (['/', '/ballroom'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('Kalender Booking')
+                ->assertSee('logo-roemah-umara.png', false)
+                ->assertDontSee('ucr-logo.png', false);
+        }
+    }
+
+    /** Gaya situs (neo-brutalism) hanya di halaman publik; CMS tetap gaya Filament. */
+    public function test_public_calendar_uses_the_site_theme(): void
+    {
+        $this->get('/kalender-ucr')->assertOk()->assertSee('<div class="ru-ct ru-ct--publik">', false);
+        $this->get('/kalender-ucr?bulan=2026-12')->assertOk()->assertSee('<div class="ru-ct ru-cm ru-ct--publik">', false);
     }
 }

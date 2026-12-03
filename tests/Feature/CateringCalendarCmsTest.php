@@ -145,4 +145,19 @@ class CateringCalendarCmsTest extends TestCase
             ->get('/cms/catering-calendar?tanggal=2026-12-24')
             ->assertSee('/cms/catering-calendar?bulan=2026-12', false);
     }
+
+    /**
+     * Diperiksa lewat atribut class di elemen akar, BUKAN teks `ru-ct--publik`:
+     * nama kelas itu selalu tertulis di <style> bersama, jadi ketiadaan teksnya
+     * tidak bisa diuji (jebakan yang sama dengan data-ru-bt-sekarang).
+     */
+    public function test_cms_calendar_keeps_the_filament_look(): void
+    {
+        $this->actingAs($this->admin)->get('/cms/catering-calendar')->assertOk()
+            ->assertSee('<div class="ru-ct">', false)
+            ->assertDontSee('<div class="ru-ct ru-ct--publik">', false);
+        $this->actingAs($this->admin)->get('/cms/catering-calendar?bulan=2026-12')->assertOk()
+            ->assertSee('<div class="ru-ct ru-cm">', false)
+            ->assertDontSee('<div class="ru-ct ru-cm ru-ct--publik">', false);
+    }
 }

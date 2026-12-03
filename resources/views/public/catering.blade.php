@@ -1,11 +1,20 @@
 @extends('layouts.public')
 
-@section('title', 'Kalender Catering — Roemah Umara')
+@section('title', 'Kalender Umara Catering')
+
+@section('judul', 'Kalender Umara Catering')
+
+@section('logo')
+    <img
+        src="{{ asset('img/ucr-logo.png') }}"
+        alt="Umara Catering"
+        width="1726"
+        height="855"
+        class="h-16 w-auto sm:h-20"
+    >
+@endsection
 
 @section('content')
-    <section class="mb-5 flex flex-wrap items-center gap-3">
-        <h2 class="text-2xl font-black uppercase">Kalender Catering</h2>
-    </section>
 
     {{-- Penggambarnya sama persis dengan yang dipakai CMS dan membawa CSS-nya
          sendiri — jangan membuat versi Tailwind terpisah untuk halaman ini.

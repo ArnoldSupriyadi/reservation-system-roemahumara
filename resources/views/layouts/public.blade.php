@@ -28,17 +28,24 @@
             {{-- Nama tetap ada sebagai teks lewat alt, supaya pembaca layar dan mesin
                  pencari tidak kehilangan identitas halaman saat gambarnya gagal dimuat.
                  width/height ditulis agar tata letak tidak melompat saat logo masuk. --}}
+            {{-- Halaman boleh mengganti logo dan judul lewat @section('logo') dan
+                 @section('judul') — kalender catering memakai merek Umara Catering.
+                 Bawaannya Roemah Umara, untuk / dan /ballroom. --}}
             <h1>
-                <img
-                    src="{{ asset('img/logo-roemah-umara.png') }}"
-                    alt="Roemah Umara"
-                    width="900"
-                    height="422"
-                    class="h-16 w-auto sm:h-20"
-                >
+                @hasSection('logo')
+                    @yield('logo')
+                @else
+                    <img
+                        src="{{ asset('img/logo-roemah-umara.png') }}"
+                        alt="Roemah Umara"
+                        width="900"
+                        height="422"
+                        class="h-16 w-auto sm:h-20"
+                    >
+                @endif
             </h1>
             <p class="ms-auto text-right text-3xl font-black uppercase leading-none tracking-tight sm:text-5xl">
-                Kalender Booking
+                @yield('judul', 'Kalender Booking')
             </p>
         </div>
     </header>

@@ -25,7 +25,7 @@
 
 @include('catering._gaya-dasar')
 
-<div class="ru-ct">
+<div @class(['ru-ct', 'ru-ct--publik' => $publik])>
     <div class="ru-ct-nav">
         @include('catering._pilih-tampilan', ['aktif' => 'harian', 'tautan' => $tautan])
 
