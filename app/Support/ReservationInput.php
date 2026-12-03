@@ -12,7 +12,7 @@ class ReservationInput
     {
         foreach (['guest_name', 'company', 'remark'] as $key) {
             if (array_key_exists($key, $data)) {
-                $data[$key] = self::text($data[$key]);
+                $data[$key] = self::teks($data[$key]);
             }
         }
 
@@ -25,7 +25,7 @@ class ReservationInput
         }
 
         if (array_key_exists('status', $data)) {
-            $data['status'] = self::text($data['status']);
+            $data['status'] = self::teks($data['status']);
         }
 
         if (array_key_exists('start_time', $data)) {
@@ -39,7 +39,11 @@ class ReservationInput
         return $data;
     }
 
-    private static function text(mixed $value): ?string
+    /**
+     * Teks yang dirapikan: dipangkas, dan kosong jadi null. Publik karena
+     * CateringInput memakai aturan yang sama untuk kolomnya sendiri.
+     */
+    public static function teks(mixed $value): ?string
     {
         if (! is_string($value)) {
             return null;
