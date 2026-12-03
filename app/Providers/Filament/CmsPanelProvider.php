@@ -44,6 +44,7 @@ class CmsPanelProvider extends PanelProvider
             ->favicon(asset('img/favicon-32.png'))
             ->navigationGroups([
                 'Reservasi',
+                'Catering',
                 'Master',
                 'Pengaturan',
             ])

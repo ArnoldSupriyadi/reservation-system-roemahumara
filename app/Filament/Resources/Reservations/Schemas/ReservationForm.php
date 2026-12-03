@@ -627,7 +627,7 @@ class ReservationForm
      *
      * @return array<string, array<int, string>>
      */
-    private static function menuOptions(): array
+    public static function menuOptions(): array
     {
         return Menu::query()
             ->active()
