@@ -7,6 +7,7 @@ use App\Http\Controllers\PublicCalendarController;
 use App\Models\Area;
 use App\Models\Reservation;
 use App\Support\Jam;
+use App\Support\TimelineLanes;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -108,7 +109,7 @@ class BallroomTimeline
             ];
         }
 
-        $this->bagiLebar($acara);
+        TimelineLanes::bagi($acara);
 
         $blok = [];
 
@@ -247,62 +248,6 @@ class BallroomTimeline
             ->orderBy('start_time')
             ->orderBy('id')
             ->get();
-    }
-
-    /**
-     * Blok yang saling tumpang tindih — jamnya berimpit DAN bentangan kolomnya
-     * beririsan — berbagi lebar, bersebelahan. Tanpa itu satu blok menutupi yang
-     * lain, dan acara yang ada terlihat hilang dari layar: kegagalan yang jauh
-     * lebih buruk daripada tampilan yang sesak.
-     *
-     * Dikelompokkan bersambung (A berimpit B, B berimpit C → satu kelompok),
-     * urutan di dalam kelompok mengikuti jam mulai.
-     *
-     * @param  list<array<string, mixed>>  $acara
-     */
-    private function bagiLebar(array &$acara): void
-    {
-        $sudah = [];
-
-        foreach (array_keys($acara) as $i) {
-            if (isset($sudah[$i])) {
-                continue;
-            }
-
-            $sudah[$i] = true;
-            $antrean = [$i];
-            $anggota = [];
-
-            while ($antrean !== []) {
-                $k = array_pop($antrean);
-                $anggota[] = $k;
-
-                foreach (array_keys($acara) as $j) {
-                    if (! isset($sudah[$j]) && $this->berimpit($acara[$k], $acara[$j])) {
-                        $sudah[$j] = true;
-                        $antrean[] = $j;
-                    }
-                }
-            }
-
-            // Indeks larik sudah mengikuti urutan jam mulai dari query.
-            sort($anggota);
-            $lebar = 100 / count($anggota);
-
-            foreach ($anggota as $urutan => $k) {
-                $acara[$k]['lebar'] = $lebar;
-                $acara[$k]['geser'] = $urutan * $lebar;
-            }
-        }
-    }
-
-    private function berimpit(array $a, array $b): bool
-    {
-        $jamBerimpit = $a['awal'] < $b['akhir'] && $b['awal'] < $a['akhir'];
-        $kolomBeririsan = $a['kolom'] <= $b['kolom'] + $b['rentang'] - 1
-            && $b['kolom'] <= $a['kolom'] + $a['rentang'] - 1;
-
-        return $jamBerimpit && $kolomBeririsan;
     }
 
     /**

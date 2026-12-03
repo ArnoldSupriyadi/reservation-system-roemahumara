@@ -1,0 +1,99 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ReservationStatus;
+use App\Filament\Resources\Caterings\CateringResource;
+use App\Models\Catering;
+use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\RolePermissionSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CateringCalendarCmsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+        Filament::setCurrentPanel('cms');
+
+        $this->admin = User::factory()->create(['name' => 'Ratna PIC']);
+        $this->admin->assignRole('admin');
+    }
+
+    private function catering(array $lain = []): Catering
+    {
+        return Catering::factory()->create(array_merge([
+            'catering_number' => 'UCR-1',
+            'event_date' => '2026-12-24',
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+            'client_name' => 'Pertamina',
+            'location' => 'Gedung Pertamina Pusat',
+            'pic_id' => $this->admin->id,
+        ], $lain));
+    }
+
+    public function test_requires_view_catering(): void
+    {
+        $staf = User::factory()->create();
+        $staf->assignRole('staff');
+
+        $this->actingAs($staf)->get('/cms/catering-calendar')->assertForbidden();
+        $this->actingAs($this->admin)->get('/cms/catering-calendar')->assertOk();
+    }
+
+    public function test_shows_catering_on_its_date(): void
+    {
+        $catering = $this->catering(['remark' => 'DP lunas, antar sebelum 09:30']);
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertSee('Kalender Catering')
+            ->assertSee('UCR-1')
+            ->assertSee('Pertamina')
+            ->assertSee('10:00–12:00')
+            ->assertSee('Gedung Pertamina Pusat')
+            ->assertSee('DP lunas, antar sebelum 09:30')
+            ->assertSee(CateringResource::getUrl('edit', ['record' => $catering]), false);
+    }
+
+    public function test_cancelled_is_shown_struck_through(): void
+    {
+        $this->catering(['status' => ReservationStatus::Cancelled->value]);
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?tanggal=2026-12-24')
+            ->assertSee('ru-ct-acara--cancelled', false);
+    }
+
+    public function test_the_now_line_only_appears_today(): void
+    {
+        Carbon::setTestNow('2026-12-24 10:30:00');
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?tanggal=2026-12-24')
+            ->assertSee('data-ru-ct-sekarang', false);
+
+        $this->actingAs($this->admin)
+            ->get('/cms/catering-calendar?tanggal=2026-12-25')
+            ->assertDontSee('data-ru-ct-sekarang', false);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_bad_date_falls_back_to_today(): void
+    {
+        $this->actingAs($this->admin)->get('/cms/catering-calendar?tanggal[]=x')->assertOk();
+        $this->actingAs($this->admin)->get('/cms/catering-calendar?tanggal=2026-02-30')->assertOk();
+    }
+}
