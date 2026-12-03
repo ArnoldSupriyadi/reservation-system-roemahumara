@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Ability;
 use App\Enums\ReservationStatus;
 use App\Filament\Resources\Caterings\CateringResource;
 use App\Models\Catering;
@@ -10,6 +11,8 @@ use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class CateringCalendarCmsTest extends TestCase
@@ -95,5 +98,21 @@ class CateringCalendarCmsTest extends TestCase
     {
         $this->actingAs($this->admin)->get('/cms/catering-calendar?tanggal[]=x')->assertOk();
         $this->actingAs($this->admin)->get('/cms/catering-calendar?tanggal=2026-02-30')->assertOk();
+    }
+
+    public function test_the_edit_link_needs_the_update_ability(): void
+    {
+        $catering = $this->catering();
+
+        Role::findOrCreate('pembaca', 'web')->syncPermissions([Ability::ViewCatering->value]);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $pembaca = User::factory()->create();
+        $pembaca->assignRole('pembaca');
+
+        $this->actingAs($pembaca)
+            ->get('/cms/catering-calendar?tanggal=2026-12-24')
+            ->assertOk()
+            ->assertSee('UCR-1')
+            ->assertDontSee(CateringResource::getUrl('edit', ['record' => $catering]), false);
     }
 }

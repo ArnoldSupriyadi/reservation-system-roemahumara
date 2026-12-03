@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\Ability;
 use App\Http\Controllers\ReservationPdfController;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -71,6 +72,9 @@ class CmsPanelProvider extends PanelProvider
                     ->url(fn (): string => route('public.catering'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-globe-alt')
                     ->group('Catering')
+                    // Tanpa ini setiap staf melihat grup Catering berisi satu
+                    // tautan, padahal role staff tidak punya hak catering.
+                    ->visible(fn (): bool => auth()->user()?->can(Ability::ViewCatering->value) ?? false)
                     ->sort(3),
             ])
             ->colors([

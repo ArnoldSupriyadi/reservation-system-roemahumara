@@ -23,7 +23,7 @@ selesai, menunggu review Arnold.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **655 test, 650 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
+| Test | **659 test, 654 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan

@@ -129,9 +129,11 @@
                                 @endif
                             </dl>
 
-                            @unless ($publik)
+                            {{-- Hanya bagi yang boleh mengubah: tautan menuju 403 terbaca
+                                 sebagai "sistemnya error". --}}
+                            @if (! $publik && auth()->user()?->can('update', $c))
                                 <a class="ru-ct-tombol ru-ct-ubah" href="{{ \App\Filament\Resources\Caterings\CateringResource::getUrl('edit', ['record' => $c]) }}">Ubah</a>
-                            @endunless
+                            @endif
                         </div>
                     </dialog>
                 @endforeach

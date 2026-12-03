@@ -157,4 +157,20 @@ class CateringCalendarPublicTest extends TestCase
         $this->assertTrue($tautan->shouldOpenUrlInNewTab());
         $this->assertSame('Catering', $tautan->getGroup());
     }
+
+    public function test_the_sidebar_link_is_hidden_without_catering_rights(): void
+    {
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $staf = User::factory()->create();
+        $staf->assignRole('staff');
+        $this->actingAs($staf);
+
+        $this->assertFalse($this->tautanSidebar()->isVisible());
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $this->actingAs($admin);
+
+        $this->assertTrue($this->tautanSidebar()->isVisible());
+    }
 }

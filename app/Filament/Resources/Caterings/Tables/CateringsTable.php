@@ -114,7 +114,8 @@ class CateringsTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->hidden(fn (Catering $record) => $record->trashed()),
                 RestoreAction::make(),
             ])
             ->toolbarActions([

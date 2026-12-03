@@ -236,4 +236,31 @@ class CateringResourceTest extends TestCase
             ->assertOk()
             ->assertDontSee('Klien Catering Unik');
     }
+
+    public function test_a_deleted_catering_cannot_be_saved_and_says_why(): void
+    {
+        $catering = Catering::factory()->create(['pic_id' => $this->admin->id]);
+        $catering->delete();
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditCatering::class, ['record' => $catering->getRouteKey()])
+            ->fillForm(['remark' => 'diubah sesudah dihapus'])
+            ->call('save')
+            ->assertHasFormErrors(['remark']);
+
+        $this->assertNull($catering->fresh()->remark);
+    }
+
+    public function test_the_edit_action_is_hidden_for_deleted_rows(): void
+    {
+        $catering = Catering::factory()->create(['pic_id' => $this->admin->id]);
+        $catering->delete();
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListCaterings::class)
+            ->filterTable('trashed', true)
+            ->assertTableActionHidden('edit', $catering);
+    }
 }

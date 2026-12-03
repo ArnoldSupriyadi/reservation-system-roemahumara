@@ -55,6 +55,14 @@ class EditCatering extends EditRecord
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
+        // Baris terhapus terjangkau lewat TrashedFilter, tapi tidak disunting:
+        // writer mengabaikannya dan menyimpan akan gagal tanpa pesan yang jelas.
+        if ($record->trashed()) {
+            throw ValidationException::withMessages([
+                'data.remark' => 'Catering ini sudah dihapus. Pulihkan dulu sebelum mengubahnya.',
+            ]);
+        }
+
         // Hanya perubahan MENJADI confirmed yang dijaga: staf tanpa hak tetap
         // boleh mengubah remark pesanan yang sudah dikonfirmasi orang lain.
         $menjadiConfirmed = ($data['status'] ?? null) === ReservationStatus::Confirmed->value
