@@ -126,7 +126,8 @@ class CateringTimeline
                 ->where(fn ($q) => $q
                     ->whereNull('status')
                     ->orWhere('status', '!=', ReservationStatus::Cancelled->value)))
-            ->with(['pic:id,name', 'menus' => fn ($q) => $q->inMenuOrder()])
+            // client hanya id dan nama: tabel clients juga menyimpan kontak pribadi.
+            ->with(['client:id,name', 'pic:id,name', 'menus' => fn ($q) => $q->inMenuOrder()])
             ->whereDate('event_date', '>=', $dari)
             ->whereDate('event_date', '<=', $sampai)
             ->orderBy('event_date')

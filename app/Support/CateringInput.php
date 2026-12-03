@@ -15,7 +15,7 @@ class CateringInput
     {
         $data = ReservationInput::normalize($data);
 
-        foreach (['client_name', 'contact_person', 'location'] as $key) {
+        foreach (['contact_person', 'location'] as $key) {
             if (array_key_exists($key, $data)) {
                 $data[$key] = ReservationInput::teks($data[$key]);
             }

@@ -9,6 +9,7 @@ use App\Filament\Resources\Caterings\Pages\CreateCatering;
 use App\Filament\Resources\Caterings\Pages\EditCatering;
 use App\Filament\Resources\Caterings\Pages\ListCaterings;
 use App\Models\Catering;
+use App\Models\Client;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Facades\Filament;
@@ -42,7 +43,7 @@ class CateringResourceTest extends TestCase
             'event_date' => '2026-12-24',
             'start_time' => '10.00-12.00',
             'end_time' => null,
-            'client_name' => 'Pertamina',
+            'client_id' => Client::factory()->create(['name' => 'Pertamina'])->id,
             'contact_person' => 'Bu Rina',
             'phone' => '0812-3456-789',
             'email' => null,

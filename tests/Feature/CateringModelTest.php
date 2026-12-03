@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Catering;
+use App\Models\Client;
 use App\Models\Menu;
 use App\Models\MenuCategory;
 use App\Models\User;
@@ -65,12 +66,20 @@ class CateringModelTest extends TestCase
             'catering_number' => 'UCR-999',
             'event_date' => '2026-12-24',
             'start_time' => '10:00',
-            'client_name' => 'Pertamina',
+            'client_id' => Client::factory()->create()->id,
             'location' => 'Jakarta',
             'pax' => 100,
             'created_by' => $user->id,
             'version' => 1,
         ]);
+    }
+
+    public function test_a_catering_belongs_to_a_client(): void
+    {
+        $catering = Catering::factory()->create(['client_name' => 'Pertamina']);
+
+        $this->assertSame('Pertamina', $catering->fresh()->client->name);
+        $this->assertTrue($catering->client->caterings->contains($catering));
     }
 
     public function test_public_columns_exclude_private_contact(): void

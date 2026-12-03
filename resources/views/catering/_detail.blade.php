@@ -11,7 +11,7 @@
         <button type="button" class="ru-ct-tutup" aria-label="Tutup" autofocus>×</button>
 
         <p class="ru-ct-detail-nomor">{{ $c->catering_number }}</p>
-        <h3 class="ru-ct-detail-klien">{{ $c->client_name }}</h3>
+        <h3 class="ru-ct-detail-klien">{{ $c->client?->name }}</h3>
 
         <dl class="ru-ct-daftar">
             <dt>Jam</dt>

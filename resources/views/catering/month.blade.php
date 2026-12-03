@@ -53,7 +53,7 @@
                                             {{-- Rentang jam SATU ekspresi, tanpa @if (aturan #18). --}}
                                             <span class="ru-cm-jam">{{ $c->start_time.($c->end_time !== null ? '–'.$c->end_time : '') }}</span>
                                             <span class="ru-cm-nomor">{{ $c->catering_number }}</span>
-                                            <strong class="ru-cm-klien">{{ $c->client_name }}</strong>
+                                            <strong class="ru-cm-klien">{{ $c->client?->name }}</strong>
                                         </button>
                                         @include('catering._detail', ['c' => $c, 'publik' => $publik])
                                     @endforeach

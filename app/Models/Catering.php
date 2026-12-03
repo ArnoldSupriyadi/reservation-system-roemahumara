@@ -32,6 +32,8 @@ class Catering extends Model
      * (/kalender-ucr). phone, email, dan contact_person sengaja tidak ada:
      * kontak pribadi klien tidak pernah dimuat, bukan sekadar tidak ditulis di
      * Blade (semangat aturan #10). Menambah kolom ke publik cukup di sini.
+     * Nama klien lewat relasi `client:id,name` — kontak di tabel clients juga
+     * tidak pernah dimuat.
      */
     public const KOLOM_PUBLIK = [
         'id',
@@ -39,7 +41,7 @@ class Catering extends Model
         'event_date',
         'start_time',
         'end_time',
-        'client_name',
+        'client_id',
         'location',
         'pax',
         'pax_max',
@@ -52,7 +54,7 @@ class Catering extends Model
         'event_date',
         'start_time',
         'end_time',
-        'client_name',
+        'client_id',
         'contact_person',
         'phone',
         'email',
@@ -91,6 +93,15 @@ class Catering extends Model
     public function paxUntukDapur(): int
     {
         return max($this->pax, $this->pax_max ?? 0);
+    }
+
+    /**
+     * Nama klien satu sumber. Kontak klien adalah kontak bawaan; kontak yang
+     * dipakai pesanan ini ada di kolomnya sendiri (contact_person, phone, email).
+     */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
     }
 
     public function pic(): BelongsTo

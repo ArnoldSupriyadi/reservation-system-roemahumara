@@ -31,7 +31,7 @@ class CateringWriter
     private const WAJIB = [
         'event_date' => 'Tanggal',
         'start_time' => 'Jam mulai',
-        'client_name' => 'Klien',
+        'client_id' => 'Klien',
         'location' => 'Lokasi',
         'pax' => 'Pax',
         'pic_id' => 'PIC',
@@ -177,7 +177,7 @@ class CateringWriter
             $state['event_date'] = $state['event_date']->toDateString();
         }
 
-        foreach (['client_name', 'location'] as $teks) {
+        foreach (['location'] as $teks) {
             $state[$teks] = is_string($state[$teks]) ? trim($state[$teks]) : $state[$teks];
         }
 

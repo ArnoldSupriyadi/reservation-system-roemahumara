@@ -83,7 +83,7 @@
                     <button type="button" class="ru-ct-acara ru-ct-buka ru-ct-acara--{{ $status }}" style="{{ $gaya }}" data-status="{{ $status }}">
                         {{-- Rentang jam SATU ekspresi, tanpa @if (aturan #18). --}}
                         <span class="ru-ct-waktu">{{ $c->start_time.($c->end_time !== null ? '–'.$c->end_time : '') }} · {{ $c->catering_number }}</span>
-                        <strong class="ru-ct-klien">{{ $c->client_name }}</strong>
+                        <strong class="ru-ct-klien">{{ $c->client?->name }}</strong>
                         <span class="ru-ct-baris">{{ $c->location }}</span>
                     </button>
 

@@ -27,7 +27,7 @@ class CateringsTable
             ->defaultSort(fn (Builder $query) => $query
                 ->orderByDesc('event_date')
                 ->orderBy('start_time'))
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('pic:id,name'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['client:id,name', 'pic:id,name']))
             ->columns([
                 TextColumn::make('catering_number')
                     ->label('No. Catering')
@@ -49,14 +49,14 @@ class CateringsTable
 
                 // Catering batal dicoret, bukan disembunyikan: staf tetap perlu
                 // tahu pesanan itu pernah ada.
-                TextColumn::make('client_name')
+                TextColumn::make('client.name')
                     ->label('Klien')
                     ->weight(FontWeight::Bold)
                     ->description(fn (Catering $record) => $record->contact_person)
                     ->extraAttributes(fn (Catering $record) => $record->status === ReservationStatus::Cancelled
                         ? ['style' => 'text-decoration: line-through']
                         : [])
-                    ->searchable(['client_name', 'contact_person'])
+                    ->searchable()
                     ->sortable(),
 
                 TextColumn::make('location')

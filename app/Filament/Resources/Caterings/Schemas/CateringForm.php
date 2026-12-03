@@ -4,12 +4,16 @@ namespace App\Filament\Resources\Caterings\Schemas;
 
 use App\Enums\Ability;
 use App\Enums\ReservationStatus;
+use App\Filament\Resources\Clients\Schemas\ClientForm;
 use App\Filament\Resources\Reservations\Schemas\ReservationForm;
 use App\Models\Catering;
+use App\Models\Client;
 use App\Models\User;
+use App\Support\ClientInput;
 use App\Support\Jam;
 use App\Support\TimeInput;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -18,6 +22,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
@@ -135,11 +141,28 @@ class CateringForm
     private static function klien(): array
     {
         return [
-            TextInput::make('client_name')
+            /*
+             * Klien dari master /cms/clients. Memilihnya menyalin kontak bawaan
+             * klien ke pesanan ini — kontak tetap bisa diubah per pesanan tanpa
+             * mengubah data klien (pilihan a, 2026-12-04). Lokasi hanya diisi
+             * kalau masih kosong: tempat acara bisa berbeda dari alamat klien.
+             */
+            Select::make('client_id')
                 ->label('Klien')
                 ->required()
-                ->maxLength(150)
-                ->placeholder('Pertamina'),
+                ->searchable()
+                ->preload()
+                ->options(fn () => Client::query()->orderBy('name')->pluck('name', 'id'))
+                ->live()
+                ->afterStateUpdated(fn ($state, Set $set, Get $get) => self::salinKontak(Client::find($state), $set, $get))
+                ->createOptionForm(ClientForm::fields())
+                ->createOptionModalHeading('Klien baru')
+                ->createOptionUsing(fn (array $data): int => Client::create(ClientInput::normalize($data))->getKey())
+                // Filament tidak memanggil afterStateUpdated untuk opsi yang baru
+                // dibuat; kontaknya disalin di sini supaya perilakunya sama.
+                ->createOptionAction(fn (Action $action) => $action
+                    ->label('Klien baru')
+                    ->after(fn (Set $set, Get $get) => self::salinKontak(Client::find($get('client_id')), $set, $get))),
 
             TextInput::make('contact_person')
                 ->label('Kontak')
@@ -239,6 +262,22 @@ class CateringForm
                 ->rows(3)
                 ->columnSpanFull(),
         ];
+    }
+
+    /** Kontak bawaan klien → kolom pesanan. Lokasi hanya kalau masih kosong. */
+    private static function salinKontak(?Client $klien, Set $set, Get $get): void
+    {
+        if ($klien === null) {
+            return;
+        }
+
+        $set('contact_person', $klien->contact_person);
+        $set('phone', $klien->phone);
+        $set('email', $klien->email);
+
+        if (blank($get('location')) && filled($klien->address)) {
+            $set('location', $klien->address);
+        }
     }
 
     /** Saran per jam sepanjang hari — catering tidak dibatasi jam venue. */

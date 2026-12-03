@@ -6,6 +6,7 @@ use App\Exceptions\InvalidCateringException;
 use App\Exceptions\StaleCateringException;
 use App\Models\Area;
 use App\Models\Catering;
+use App\Models\Client;
 use App\Models\Menu;
 use App\Models\MenuCategory;
 use App\Models\User;
@@ -24,6 +25,8 @@ class CateringWriterTest extends TestCase
 
     private User $actor;
 
+    private Client $klien;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,6 +34,7 @@ class CateringWriterTest extends TestCase
         $this->writer = app(CateringWriter::class);
         $this->actor = User::factory()->create();
         $this->actingAs($this->actor);
+        $this->klien = Client::factory()->create(['name' => 'Pertamina']);
     }
 
     private function payload(array $lain = []): array
@@ -39,7 +43,7 @@ class CateringWriterTest extends TestCase
             'event_date' => '2026-12-24',
             'start_time' => '10:00',
             'end_time' => '12:00',
-            'client_name' => 'Pertamina',
+            'client_id' => $this->klien->id,
             'contact_person' => 'Bu Rina',
             'phone' => '08123456789',
             'email' => null,
@@ -72,7 +76,7 @@ class CateringWriterTest extends TestCase
     public function test_numbers_are_sequential_with_ucr_prefix(): void
     {
         $this->assertSame('UCR-1', $this->buat()->catering_number);
-        $this->assertSame('UCR-2', $this->buat(['client_name' => 'BCA'])->catering_number);
+        $this->assertSame('UCR-2', $this->buat(['client_id' => Client::factory()->create(['name' => 'BCA'])->id])->catering_number);
     }
 
     public function test_catering_counter_is_separate_from_reservations(): void
@@ -149,7 +153,7 @@ class CateringWriterTest extends TestCase
     public function test_early_and_late_hours_are_accepted(): void
     {
         $pagi = $this->buat(['start_time' => '06:00', 'end_time' => '07:00']);
-        $malam = $this->buat(['start_time' => '22:30', 'end_time' => '23:30', 'client_name' => 'BCA']);
+        $malam = $this->buat(['start_time' => '22:30', 'end_time' => '23:30', 'client_id' => Client::factory()->create(['name' => 'BCA'])->id]);
 
         $this->assertSame('06:00', (string) $pagi->fresh()->start_time);
         $this->assertSame('23:30', (string) $malam->fresh()->end_time);
@@ -177,6 +181,16 @@ class CateringWriterTest extends TestCase
         $this->expectException(InvalidCateringException::class);
 
         $this->writer->update($catering, ['pax' => 20], 1, $this->actor);
+    }
+
+    public function test_missing_client_is_rejected(): void
+    {
+        try {
+            $this->buat(['client_id' => null]);
+            $this->fail('Klien kosong seharusnya ditolak.');
+        } catch (InvalidCateringException $e) {
+            $this->assertSame('client_id', $e->kolom);
+        }
     }
 
     public function test_missing_pic_is_rejected(): void

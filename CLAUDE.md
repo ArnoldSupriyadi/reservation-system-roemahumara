@@ -173,6 +173,16 @@ penghitung `counters.name = 'catering'`. Spec dan rencana v5 di `claude/`.
   begitu juga token warna dan tombol (`catering._gaya-dasar`). Tombol pilihan
   tampilan **tetap di kalender catering** — dulu tombol "Kalender bulanan" di
   `/kalender-ucr` menuju kalender reservasi di `/`.
+- **Master klien `/cms/clients`** (2026-12-04). `caterings.client_id` wajib,
+  `client_name` sudah dibuang — nama klien satu sumber, unik tanpa membedakan
+  huruf besar. Kontak klien adalah kontak **bawaan**: memilih klien di form
+  menyalin kontak, telepon, dan email ke pesanan, dan pesanan boleh punya kontak
+  sendiri tanpa mengubah data klien (pilihan a). Lokasi hanya diisi dari alamat
+  klien kalau masih kosong. Tombol "+ Klien baru" di form memakai isian yang
+  sama dengan halaman klien (`ClientForm::fields()`). Hak klien mengikuti hak
+  catering (`ClientPolicy`) — tidak ada permission baru. Klien yang punya
+  pesanan tidak bisa dihapus. Halaman publik memuat klien hanya
+  `client:id,name`: tabel clients juga berisi kontak pribadi.
 - **Publik `/kalender-ucr`:** hanya `Catering::KOLOM_PUBLIK` yang dimuat
   (`phone`, `email`, `contact_person` tertutup), catering batal disaring di
   query, `noindex` lewat `layouts.public`. `CateringCalendarPublicTest` memeriksa

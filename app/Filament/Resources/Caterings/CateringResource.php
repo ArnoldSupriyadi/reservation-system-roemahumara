@@ -36,7 +36,7 @@ class CateringResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Catering';
 
-    protected static ?string $recordTitleAttribute = 'client_name';
+    protected static ?string $recordTitleAttribute = 'catering_number';
 
     public static function form(Schema $schema): Schema
     {

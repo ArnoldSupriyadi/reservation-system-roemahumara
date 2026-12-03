@@ -23,7 +23,7 @@ selesai, menunggu review Arnold.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **669 test, 664 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
+| Test | **686 test, 681 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -196,6 +196,14 @@ menyeluruh di akhir.
 **Tambahan 2026-12-03: tampilan Bulanan** di `/kalender-ucr?bulan=2026-12` dan
 `/cms/catering-calendar?bulan=2026-12`, dengan tombol Harian | Bulanan di kedua
 tampilan. Tanpa migrasi.
+
+**Tambahan 2026-12-04: master klien** di `/cms/clients`; kolom Klien di form
+catering jadi pilihan dari master itu, dengan tombol "+ Klien baru". Tiga migrasi
+`2026_12_04_00000{1,2,3}`: tabel `clients`, lalu catering lama dihubungkan ke klien
+menurut namanya (nama sama tanpa membedakan huruf besar jadi satu klien), lalu
+`client_name` dibuang. Periksa `/cms/clients` produksi sesudah deploy — nama
+yang dulu diketik berbeda ejaan ("PT Pertamina" vs "Pertamina") jadi dua klien
+dan perlu dirapikan tangan.
 
 **Deploy:** cukup `php artisan migrate`. Migrasi `2026_12_03_000003` menyisipkan
 baris penghitung `catering`, dan `2026_12_03_000004` memberi kelima hak ke role

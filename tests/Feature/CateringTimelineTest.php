@@ -108,7 +108,7 @@ class CateringTimelineTest extends TestCase
             $this->assertArrayNotHasKey($kolom, $catering->getAttributes());
         }
 
-        $this->assertSame('Pertamina', $catering->client_name);
+        $this->assertSame('Pertamina', $catering->client->name);
     }
 
     public function test_public_mode_drops_cancelled_but_cms_keeps_it(): void
@@ -159,7 +159,7 @@ class CateringTimelineTest extends TestCase
         $this->assertSame('2026-12', $bulan['bulan']);
         $this->assertSame('2026-11', $bulan['sebelum']);
         $this->assertSame('2027-01', $bulan['sesudah']);
-        $this->assertSame(['Pertamina', 'BCA'], collect($bulan['perTanggal']['2026-12-24'])->pluck('client_name')->all());
+        $this->assertSame(['Pertamina', 'BCA'], collect($bulan['perTanggal']['2026-12-24'])->map(fn ($c) => $c->client->name)->all());
         $this->assertCount(1, $bulan['perTanggal']['2026-12-01']);
         $this->assertArrayNotHasKey('2027-01-02', $bulan['perTanggal']);
         $this->assertSame(3, $bulan['total']);

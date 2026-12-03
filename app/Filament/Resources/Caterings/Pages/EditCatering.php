@@ -25,7 +25,7 @@ class EditCatering extends EditRecord
 
     public function getTitle(): string
     {
-        return 'Ubah '.$this->getRecord()->catering_number.' · '.$this->getRecord()->client_name;
+        return 'Ubah '.$this->getRecord()->catering_number.' · '.$this->getRecord()->client?->name;
     }
 
     protected function getHeaderActions(): array
