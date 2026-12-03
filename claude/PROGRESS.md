@@ -23,7 +23,7 @@ selesai, menunggu review Arnold.
 | Cabang | `main`, seluruhnya sudah di-push |
 | Commit terakhir sebelum v3 | `0c25312` "Fixing bug expand button close" (2026-09-11) |
 | Produksi | <https://reservation.roemahumara.com/> — live sejak 2026-09-07 |
-| Test | **686 test, 681 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. Di mesin dev wajib `-d extension=gd -d extension=intl` |
+| Test | **686 test, 681 hijau** (2026-12-03, sesudah v5); 5 merah sejak `b085908`, lihat bagian v5. |
 | Mesin dev | PHP 8.3.1, MySQL 5.7.24 (MAMP, port 3306) |
 
 Tidak ada branch lain, tidak ada PR — pekerjaan masuk **langsung ke `main`**, dan
@@ -210,10 +210,12 @@ baris penghitung `catering`, dan `2026_12_03_000004` memberi kelima hak ke role
 `admin` tanpa mencabut hak lain. Role `staff` sengaja **tidak** diberi hak
 catering — atur lewat `/cms/roles`.
 
-**Catatan mesin dev (2026-12-03).** `php.ini` MAMP mematikan `gd` dan `intl` dan
-membatasi memori 128M; `php artisan test` di mesin ini gagal ± 35 test lalu
-tumbang kehabisan memori. Jalankan suite dengan
-`php -d extension=gd -d extension=intl -d memory_limit=1G vendor/bin/phpunit`.
+**Catatan mesin dev.** Sampai 2026-12-04 `php.ini` MAMP mematikan `gd` dan
+`intl` dan membatasi memori 128M, sehingga `php artisan test` gagal ± 35 test dan
+halaman bertabel Filament error "The intl PHP extension is required". Sudah
+dinyalakan 2026-12-04 atas izin Arnold (cadangan: `php.ini.bak-2026-12-04`);
+`php artisan test` kini jalan biasa.
+
 Lima test sudah merah sebelum v5, dari commit `b085908`: label sidebar "Kalender
 publik" berganti jadi "Kalender hai " (4 test `PublicCalendarNavigationTest`) dan
 render hook gaya langkah wizard dihapus (`ReservationFormButtonsTest`). Belum
